@@ -11,6 +11,8 @@ Czyta bazę XP bota i pokazuje rankingi oraz profile członków w przeglądarce.
 - **Ranking miesięczny** – wyścig o rangę VIP
 - **Profile członków** – XP, ranga, pasek postępu do następnej rangi, punkty miesięczne, seria `!daily`
 - **Statystyki serwera** – aktywne osoby, łączne XP, liczba członków
+- **Strona „O serwerze”** – opis, liczba osób online na żywo, przycisk zaproszenia, regulamin i lista komend (wszystko z configu)
+- **Podglądy linków** – tagi Open Graph na każdej stronie; link do profilu pokazuje kartę 1200×630 generowaną w Pillow
 - **API w JSON** – `/api/ranking` i `/api/ranking?typ=miesiac`
 - **Dane z Discorda** – nicki, avatary i ikona serwera pobierane w tle przez Discord API
   (jedno stronicowane zapytanie o listę członków zamiast osobnego o każdą osobę), zapisywane w cache na dysku
@@ -24,7 +26,7 @@ Czyta bazę XP bota i pokazuje rankingi oraz profile członków w przeglądarce.
 
 ## Technologie
 
-Python · Flask · Jinja2 · Gunicorn · nginx · Discord REST API · HTML/CSS
+Python · Flask · Jinja2 · Pillow · Gunicorn · nginx · Discord REST API · HTML/CSS
 
 ## Uruchomienie
 

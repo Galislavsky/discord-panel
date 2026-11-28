@@ -85,6 +85,7 @@ class DiscordCache:
             "nazwa": g["name"],
             "ikona": f"{CDN}/icons/{g['id']}/{g['icon']}.png?size=128" if g.get("icon") else None,
             "czlonkowie": g.get("approximate_member_count"),
+            "online": g.get("approximate_presence_count"),
         }
 
         czlonkowie = {}

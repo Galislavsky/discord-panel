@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block tytul %}O serwerze{% endblock %}
+{% block og_tytul %}{{ serwer.nazwa or "Serwer Discord" }} – dołącz do nas!{% endblock %}
+
+{% block tresc %}
+<section class="powitanie">
+    <span class="awatar awatar--serwer" data-litera="{{ (serwer.nazwa or 'D')[0] }}">
+        {% if serwer.ikona %}<img src="{{ serwer.ikona.replace('size=128', 'size=256') }}" alt="" onerror="this.remove()">{% endif %}
+    </span>
+    <div>
+        <h1>{{ serwer.nazwa or "Serwer Discord" }}</h1>
+        {% if info.opis %}<p class="powitanie__opis">{{ info.opis }}</p>{% endif %}
+        <div class="powitanie__akcje">
+            {% if info.zaproszenie %}
+            <a href="{{ info.zaproszenie }}" class="przycisk" target="_blank" rel="noopener">Dołącz do serwera</a>
+            {% endif %}
+            <a href="{{ url_for('index') }}" class="przycisk przycisk--drugi">Zobacz ranking</a>
+        </div>
+    </div>
+</section>
+
+<section class="statystyki">
+    {% if serwer.czlonkowie %}
+    <div class="kafel"><span class="kafel__liczba">{{ serwer.czlonkowie | liczba }}</span><span class="kafel__opis">członków</span></div>
+    {% endif %}
+    {% if serwer.online is defined and serwer.online is not none %}
+    <div class="kafel"><span class="kafel__liczba"><span class="kropka-online"></span>{{ serwer.online | liczba }}</span><span class="kafel__opis">online teraz</span></div>
+    {% endif %}
+    <div class="kafel"><span class="kafel__liczba">{{ stat.aktywni | liczba }}</span><span class="kafel__opis">osób w rankingu</span></div>
+    <div class="kafel"><span class="kafel__liczba">{{ stat.xp_lacznie | liczba }}</span><span class="kafel__opis">XP zdobytego łącznie</span></div>
+</section>
+
+<section class="sekcja">
+    <h2>Co na ciebie czeka</h2>
+    <div class="siatka">
+        <div class="cecha"><span class="cecha__ikona">📈</span><h3>Rangi za aktywność</h3><p>XP za pisanie i rozmowy na kanałach głosowych. Bot sam nadaje coraz wyższe rangi.</p></div>
+        <div class="cecha"><span class="cecha__ikona">👑</span><h3>Wyścig o VIP</h3><p>Najaktywniejsza osoba miesiąca dostaje 1. dnia kolejnego miesiąca rangę VIP.</p></div>
+        <div class="cecha"><span class="cecha__ikona">🎁</span><h3>Codzienny bonus</h3><p>Odbieraj <code>/daily</code> codziennie – im dłuższa seria, tym więcej XP.</p></div>
+        <div class="cecha"><span class="cecha__ikona">🏠</span><h3>Własne pokoje</h3><p>Wejdź na kanał „stwórz pokój” i dostań prywatny kanał głosowy dla siebie i znajomych.</p></div>
+        <div class="cecha"><span class="cecha__ikona">🎵</span><h3>Muzyka</h3><p>Puszczaj muzykę na kanale głosowym komendą <code>/graj</code> – z kolejką i regulacją głośności.</p></div>
+        <div class="cecha"><span class="cecha__ikona">🎫</span><h3>Pomoc administracji</h3><p>Masz problem? Otwórz prywatny ticket jednym kliknięciem.</p></div>
+    </div>
+</section>
+
+{% if info.regulamin %}
+<section class="sekcja">
+    <h2>Regulamin</h2>
+    <ul class="lista-zasad">
+        {% for zasada in info.regulamin %}
+        <li><b>{{ zasada.tytul }}</b> – {{ zasada.tresc }}</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<section class="sekcja">
+    <h2>Komendy bota</h2>
+    <p class="sekcja__wstep">Działają jako slash-komendy (<code>/profil</code>) i ze znakiem <code>!</code> (<code>!profil</code>){% if info.kanal_komend %} – na kanale <b>{{ info.kanal_komend }}</b>{% endif %}.</p>
+    <div class="komendy">
+        <div><code>/profil</code><span>Twoja karta rangi</span></div>
+        <div><code>/daily</code><span>Codzienny bonus XP</span></div>
+        <div><code>/top</code><span>Podium – top 3</span></div>
+        <div><code>/ranking</code><span>Pełny ranking</span></div>
+        <div><code>/viptop</code><span>Wyścig o VIP</span></div>
+        <div><code>/graj</code><span>Zagraj muzykę</span></div>
+        <div><code>/kolejka</code><span>Kolejka utworów</span></div>
+        <div><code>/glosnosc</code><span>Głośność muzyki</span></div>
+    </div>
+</section>
+
+{% if info.zaproszenie %}
+<section class="zacheta">
+    <h2>Wpadaj na serwer!</h2>
+    <p>Zbieraj XP, wbijaj rangi i poznaj ekipę.</p>
+    <a href="{{ info.zaproszenie }}" class="przycisk" target="_blank" rel="noopener">Dołącz do serwera</a>
+</section>
+{% endif %}
+{% endblock %}

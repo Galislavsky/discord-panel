@@ -176,3 +176,60 @@ code { background: var(--panel-2); padding: 1px 6px; border-radius: 6px; font-si
     .karta { padding: 20px; }
     .karta__miejsce { margin-left: 0; text-align: left; }
 }
+
+/* ---------- przyciski ---------- */
+
+.przycisk {
+    display: inline-block;
+    background: var(--akcent);
+    color: #fff;
+    font-weight: 700;
+    padding: 12px 22px;
+    border-radius: 10px;
+    transition: background .15s, transform .15s;
+}
+.przycisk:hover { background: var(--akcent-jasny); transform: translateY(-1px); }
+.przycisk--drugi { background: var(--panel-2); color: var(--tekst); }
+.przycisk--drugi:hover { background: var(--linia); }
+.przycisk--maly { padding: 8px 16px; font-size: .92rem; margin-top: 14px; }
+.stopka__link { color: var(--akcent-jasny); font-weight: 600; }
+
+/* ---------- strona o serwerze ---------- */
+
+.powitanie { display: flex; align-items: center; gap: 32px; padding: 48px 0 8px; flex-wrap: wrap; }
+.powitanie h1 { margin: 0 0 8px; font-size: clamp(2rem, 5vw, 2.8rem); }
+.powitanie__opis { margin: 0 0 20px; color: var(--szary); max-width: 560px; font-size: 1.05rem; }
+.powitanie__akcje { display: flex; gap: 12px; flex-wrap: wrap; }
+.awatar--serwer { --r: 132px; border-radius: 32px; box-shadow: 0 0 0 5px var(--akcent); }
+
+.kropka-online { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #23a55a; margin-right: 8px; vertical-align: middle; box-shadow: 0 0 0 4px rgba(35,165,90,.2); }
+
+.sekcja { margin: 44px 0; }
+.sekcja h2 { margin: 0 0 16px; font-size: 1.5rem; }
+.sekcja__wstep { color: var(--szary); margin: -6px 0 16px; }
+
+.siatka { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.cecha { background: var(--panel); border: 1px solid var(--linia); border-radius: var(--promien); padding: 20px; }
+.cecha__ikona { font-size: 1.8rem; }
+.cecha h3 { margin: 8px 0 6px; font-size: 1.08rem; }
+.cecha p { margin: 0; color: var(--szary); font-size: .94rem; }
+
+.lista-zasad { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.lista-zasad li { background: var(--panel); border-radius: 10px; padding: 12px 16px; color: var(--szary); }
+.lista-zasad b { color: var(--tekst); }
+
+.komendy { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.komendy div { background: var(--panel); border-radius: 10px; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; }
+.komendy code { background: none; padding: 0; color: var(--akcent-jasny); font-weight: 700; font-size: 1rem; }
+.komendy span { color: var(--szary); font-size: .9rem; }
+
+.zacheta { text-align: center; background: linear-gradient(135deg, rgba(88,101,242,.25), var(--panel)); border: 1px solid var(--linia); border-radius: 18px; padding: 40px 20px; margin: 48px 0; }
+.zacheta h2 { margin: 0 0 6px; }
+.zacheta p { margin: 0 0 20px; color: var(--szary); }
+
+@media (max-width: 640px) {
+    .menu { gap: 2px; }
+    .menu a { padding: 6px 8px; font-size: .82rem; }
+    .powitanie { gap: 20px; padding-top: 28px; }
+    .awatar--serwer { --r: 96px; border-radius: 24px; }
+}

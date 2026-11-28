@@ -13,6 +13,8 @@ It reads the bot's XP database and shows rankings and member profiles in the bro
 - **Monthly leaderboard** – the race for the VIP role
 - **Member profiles** – XP, rank, progress bar to the next rank, monthly points, `!daily` streak
 - **Server stats** – active members, total XP, member count
+- **About page** – server description, live online count, invite button, rules and command list (all from the config)
+- **Link previews** – Open Graph tags on every page; profile links get a 1200×630 card image rendered with Pillow
 - **JSON API** – `/api/ranking` and `/api/ranking?typ=miesiac`
 - **Discord data** – nicknames, avatars and server icon fetched from the Discord API in the background
   (one paginated request for the member list instead of one per user), cached on disk
@@ -26,7 +28,7 @@ It reads the bot's XP database and shows rankings and member profiles in the bro
 
 ## Tech stack
 
-Python · Flask · Jinja2 · Gunicorn · nginx · Discord REST API · HTML/CSS
+Python · Flask · Jinja2 · Pillow · Gunicorn · nginx · Discord REST API · HTML/CSS
 
 ## Setup
 

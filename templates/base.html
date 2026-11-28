@@ -3,22 +3,42 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block tytul %}Ranking{% endblock %} · {{ serwer.nazwa or "Discord" }}</title>
+    {% set nazwa_serwera = serwer.nazwa or "Serwer Discord" %}
+    <title>{% block tytul %}Ranking{% endblock %} · {{ nazwa_serwera }}</title>
     {% if serwer.ikona %}<link rel="icon" href="{{ serwer.ikona }}">{% endif %}
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    {# Podglądy linków (Discord, Messenger, X itd.) #}
+    <meta name="description" content="{% block og_opis %}{{ info.opis or "Ranking aktywności serwera Discord – XP, rangi i wyścig o VIP." }}{% endblock %}">
+    <meta name="theme-color" content="#5865f2">
+    <meta property="og:site_name" content="{{ nazwa_serwera }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.url }}">
+    <meta property="og:title" content="{% block og_tytul %}{{ self.tytul() }} · {{ nazwa_serwera }}{% endblock %}">
+    <meta property="og:description" content="{{ self.og_opis() | trim }}">
+    {% if og_obraz %}
+    <meta property="og:image" content="{{ og_obraz }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    {% elif serwer.ikona %}
+    <meta property="og:image" content="{{ serwer.ikona }}">
+    <meta name="twitter:card" content="summary">
+    {% endif %}
 </head>
 <body>
     <header class="naglowek">
         <div class="kontener naglowek__wnetrze">
             <a href="{{ url_for('index') }}" class="logo">
-                <span class="awatar awatar--maly" data-litera="{{ (serwer.nazwa or 'D')[0] }}">
+                <span class="awatar awatar--maly" data-litera="{{ nazwa_serwera[0] }}">
                     {% if serwer.ikona %}<img src="{{ serwer.ikona }}" alt="" onerror="this.remove()">{% endif %}
                 </span>
-                <span>{{ serwer.nazwa or "Serwer Discord" }}</span>
+                <span>{{ nazwa_serwera }}</span>
             </a>
             <nav class="menu">
                 <a href="{{ url_for('index') }}" class="{{ 'aktywny' if request.endpoint == 'index' and request.args.get('typ') != 'miesiac' }}">Ranking</a>
                 <a href="{{ url_for('index', typ='miesiac') }}" class="{{ 'aktywny' if request.args.get('typ') == 'miesiac' }}">Ten miesiąc</a>
+                <a href="{{ url_for('o_serwerze') }}" class="{{ 'aktywny' if request.endpoint == 'o_serwerze' }}">O serwerze</a>
             </nav>
         </div>
     </header>
@@ -28,7 +48,7 @@
     </main>
 
     <footer class="stopka kontener">
-        Dane odświeżają się na bieżąco z bota · {{ rok }}
+        {% if info.zaproszenie %}<a href="{{ info.zaproszenie }}" class="stopka__link">Dołącz na Discordzie</a> · {% endif %}Dane odświeżają się na bieżąco z bota · {{ rok }}
     </footer>
 </body>
 </html>

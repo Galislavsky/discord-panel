@@ -6,11 +6,15 @@ Czyta bazę bota (baza.json) tylko do odczytu – bot zapisuje ją atomowo
 
 import json
 import os
+import threading
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from flask import Flask, abort, jsonify, render_template, request
+import requests
+from flask import Flask, Response, abort, jsonify, render_template, request
+from werkzeug.middleware.proxy_fix import ProxyFix
 
+import karta
 from discord_cache import DiscordCache
 
 KATALOG = os.path.dirname(os.path.abspath(__file__))
@@ -59,6 +63,10 @@ discord_cache = DiscordCache(
 discord_cache.uruchom()
 
 app = Flask(__name__)
+# Za nginx: poprawny adres (https, domena) w linkach do podglądów
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+SERWER_INFO = CFG.get("serwer", {})
 
 
 # ================= DANE =================
@@ -132,7 +140,7 @@ def statystyki(baza):
 
 @app.context_processor
 def wspolne():
-    return {"serwer": discord_cache.serwer(), "rok": date.today().year}
+    return {"serwer": discord_cache.serwer(), "info": SERWER_INFO, "rok": date.today().year}
 
 
 @app.template_filter("liczba")
@@ -181,7 +189,52 @@ def profil(user_id):
         miejsce=miejsce,
         miejsce_m=miejsce_m,
         seria=seria_daily(p),
+        og_obraz=request.url_root.rstrip("/") + f"/u/{user_id}/karta.png?v={xp}",
     )
+
+
+@app.route("/serwer")
+def o_serwerze():
+    baza = wczytaj_baze()
+    return render_template("serwer.html", stat=statystyki(baza))
+
+
+_karty = {}
+_karty_lock = threading.Lock()
+
+
+@app.route("/u/<user_id>/karta.png")
+def karta_png(user_id):
+    """Obrazek karty profilu do podglądów linków (cache w pamięci, odświeżany przy zmianie XP)."""
+    if not user_id.isdigit():
+        abort(404)
+    p = wczytaj_baze().get(user_id)
+    if not p:
+        abort(404)
+    xp = p.get("xp", 0)
+    nazwa_rangi, od, do = ranga(xp)
+    miejsce = next((r["miejsce"] for r in ranking("xp") if r["id"] == user_id), None)
+    u = discord_cache.czlonek(user_id)
+    klucz = (user_id, xp, p.get("monthly_xp", 0), miejsce, u["nazwa"], u["avatar"])
+
+    with _karty_lock:
+        gotowa = _karty.get(user_id)
+    if not gotowa or gotowa[0] != klucz:
+        try:
+            avatar = requests.get(u["avatar"].replace("size=128", "size=256"), timeout=5).content
+        except requests.RequestException:
+            avatar = b""
+        png = karta.rysuj(
+            avatar, u["nazwa"], discord_cache.serwer().get("nazwa", ""), nazwa_rangi, xp,
+            p.get("monthly_xp", 0), miejsce, postep(xp, od, do),
+            next((n for prog, n in RANGI if prog == do), None), (do - xp) if do else 0, seria_daily(p),
+        )
+        gotowa = (klucz, png)
+        with _karty_lock:
+            if len(_karty) > 500:
+                _karty.clear()
+            _karty[user_id] = gotowa
+    return Response(gotowa[1], mimetype="image/png", headers={"Cache-Control": "public, max-age=600"})
 
 
 @app.route("/api/ranking")

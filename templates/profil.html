@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_awatar.html" import awatar %}
 {% block tytul %}{{ u.nazwa }}{% endblock %}
+{% block og_opis %}Ranga {{ ranga }} · {{ xp | liczba }} XP{% if miejsce %} · #{{ miejsce }} w rankingu{% endif %} · {{ monthly_xp | liczba }} pkt w tym miesiącu{% endblock %}
 
 {% block tresc %}
 <a href="{{ url_for('index') }}" class="wstecz">← Wróć do rankingu</a>
