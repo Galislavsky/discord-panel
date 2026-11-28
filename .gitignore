@@ -1,0 +1,13 @@
+# Konfiguracja i sekrety
+config.json
+.env
+
+# Cache danych z Discorda
+discord_cache.json
+discord_cache.json.tmp
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
