@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block tytul %}Ranking{% endblock %} · {{ serwer.nazwa or "Discord" }}</title>
+    {% if serwer.ikona %}<link rel="icon" href="{{ serwer.ikona }}">{% endif %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="naglowek">
+        <div class="kontener naglowek__wnetrze">
+            <a href="{{ url_for('index') }}" class="logo">
+                <span class="awatar awatar--maly" data-litera="{{ (serwer.nazwa or 'D')[0] }}">
+                    {% if serwer.ikona %}<img src="{{ serwer.ikona }}" alt="" onerror="this.remove()">{% endif %}
+                </span>
+                <span>{{ serwer.nazwa or "Serwer Discord" }}</span>
+            </a>
+            <nav class="menu">
+                <a href="{{ url_for('index') }}" class="{{ 'aktywny' if request.endpoint == 'index' and request.args.get('typ') != 'miesiac' }}">Ranking</a>
+                <a href="{{ url_for('index', typ='miesiac') }}" class="{{ 'aktywny' if request.args.get('typ') == 'miesiac' }}">Ten miesiąc</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="kontener">
+        {% block tresc %}{% endblock %}
+    </main>
+
+    <footer class="stopka kontener">
+        Dane odświeżają się na bieżąco z bota · {{ rok }}
+    </footer>
+</body>
+</html>

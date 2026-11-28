@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_awatar.html" import awatar %}
+{% block tytul %}{{ u.nazwa }}{% endblock %}
+
+{% block tresc %}
+<a href="{{ url_for('index') }}" class="wstecz">← Wróć do rankingu</a>
+
+<section class="karta">
+    <div class="karta__gora">
+        {{ awatar(u, "profil") }}
+        <div>
+            <h1>{{ u.nazwa }}</h1>
+            <span class="znaczek znaczek--duzy">{{ ranga }}</span>
+            {% if not u.na_serwerze %}<span class="znaczek znaczek--szary">poza serwerem</span>{% endif %}
+        </div>
+        {% if miejsce %}<div class="karta__miejsce"><small>MIEJSCE</small>#{{ miejsce }}</div>{% endif %}
+    </div>
+
+    <div class="postep">
+        <div class="postep__opis">
+            <span>{{ xp | liczba }} XP</span>
+            <span>
+                {% if prog_do %}{{ brakuje | liczba }} XP do rangi <b>{{ nastepna }}</b>{% else %}Najwyższa ranga 🏆{% endif %}
+            </span>
+        </div>
+        <div class="postep__pasek"><div class="postep__wypelnienie" style="width: {{ postep }}%"></div></div>
+    </div>
+
+    <div class="statystyki statystyki--karta">
+        <div class="kafel"><span class="kafel__liczba">{{ xp | liczba }}</span><span class="kafel__opis">XP łącznie</span></div>
+        <div class="kafel"><span class="kafel__liczba">{{ monthly_xp | liczba }}</span><span class="kafel__opis">pkt w tym miesiącu{% if miejsce_m %} · #{{ miejsce_m }}{% endif %}</span></div>
+        <div class="kafel"><span class="kafel__liczba">{{ seria }} 🔥</span><span class="kafel__opis">seria !daily (dni)</span></div>
+    </div>
+</section>
+{% endblock %}

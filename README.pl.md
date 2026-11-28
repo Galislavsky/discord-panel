@@ -1,0 +1,60 @@
+🇬🇧 [English version](README.md) | 🇵🇱 **Polski**
+
+# Discord Bot – panel www
+
+Strona z rankingiem dla mojego [bota na Discorda](https://github.com/Galislavsky/discord-bot), napisana w Pythonie we Flasku.
+Czyta bazę XP bota i pokazuje rankingi oraz profile członków w przeglądarce.
+
+## Funkcje
+
+- **Ranking ogólny** – podium top 3 i pełna lista z rangami
+- **Ranking miesięczny** – wyścig o rangę VIP
+- **Profile członków** – XP, ranga, pasek postępu do następnej rangi, punkty miesięczne, seria `!daily`
+- **Statystyki serwera** – aktywne osoby, łączne XP, liczba członków
+- **API w JSON** – `/api/ranking` i `/api/ranking?typ=miesiac`
+- **Dane z Discorda** – nicki, avatary i ikona serwera pobierane w tle przez Discord API
+  (jedno stronicowane zapytanie o listę członków zamiast osobnego o każdą osobę), zapisywane w cache na dysku
+- responsywny ciemny motyw, działa na telefonach
+
+## Jak to działa
+
+- Bot zapisuje bazę atomowo (plik tymczasowy + podmiana), więc panel może ją bezpiecznie czytać w każdej chwili – tylko do odczytu.
+- Wątek w tle co 10 minut odświeża dane z Discorda i obsługuje limity zapytań (`429 retry_after`).
+- Na produkcji: **Gunicorn** za **nginx**, proces pilnowany przez **PM2**.
+
+## Technologie
+
+Python · Flask · Jinja2 · Gunicorn · nginx · Discord REST API · HTML/CSS
+
+## Uruchomienie
+
+Panel powinien leżeć obok bota, np.:
+
+```
+discord-boty/
+├── pierwszy-bot/     # bot (baza.json, .env)
+└── discord-panel/    # to repozytorium
+```
+
+```bash
+git clone https://github.com/Galislavsky/discord-panel.git
+cd discord-panel
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
+cp config.example.json config.json   # w razie potrzeby popraw ścieżki i nazwy rang
+```
+
+Token bota jest czytany z jego własnego `.env` (ścieżka w `config.json`), więc nie trzeba go nigdzie kopiować.
+
+Uruchomienie pod PM2:
+
+```bash
+pm2 start "venv/bin/gunicorn -w 1 --threads 4 -b 127.0.0.1:8000 app:app" --name discord-panel
+```
+
+Na koniec nginx jako pośrednik – zobacz [`nginx.conf.example`](nginx.conf.example).
+
+## O projekcie
+
+Projekt towarzyszący mojemu botowi, działa na tym samym VPS z Ubuntu.
+Przy pisaniu kodu korzystałem z narzędzi AI – pomysły, testowanie i wdrożenie są moje.

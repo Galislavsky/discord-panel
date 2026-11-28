@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_awatar.html" import awatar %}
+{% block tytul %}{{ "Ranking miesięczny" if typ == "miesiac" else "Ranking" }}{% endblock %}
+
+{% block tresc %}
+<section class="hero">
+    <h1>{{ "Wyścig o VIP" if typ == "miesiac" else "Ranking aktywności" }}</h1>
+    <p>
+        {% if typ == "miesiac" %}
+            Punkty zdobyte w tym miesiącu. 1. dnia kolejnego miesiąca lider dostaje rangę VIP.
+        {% else %}
+            XP za pisanie na czacie, rozmowy na kanałach głosowych i codzienny bonus <code>!daily</code>.
+        {% endif %}
+    </p>
+</section>
+
+<section class="statystyki">
+    <div class="kafel"><span class="kafel__liczba">{{ stat.aktywni | liczba }}</span><span class="kafel__opis">aktywnych osób</span></div>
+    <div class="kafel"><span class="kafel__liczba">{{ stat.xp_lacznie | liczba }}</span><span class="kafel__opis">XP łącznie</span></div>
+    <div class="kafel"><span class="kafel__liczba">{{ stat.xp_miesiac | liczba }}</span><span class="kafel__opis">XP w tym miesiącu</span></div>
+    {% if serwer.czlonkowie %}
+    <div class="kafel"><span class="kafel__liczba">{{ serwer.czlonkowie | liczba }}</span><span class="kafel__opis">członków serwera</span></div>
+    {% endif %}
+</section>
+
+{% if not lista %}
+    <p class="pusto">Brak danych – nikt jeszcze nie zdobył punktów{{ " w tym miesiącu" if typ == "miesiac" }}.</p>
+{% else %}
+
+<section class="podium">
+    {% for o in podium %}
+    <a href="{{ url_for('profil', user_id=o.id) }}" class="podium__miejsce podium__miejsce--{{ o.miejsce }}">
+        <span class="podium__medal">{{ ["🥇", "🥈", "🥉"][loop.index0] }}</span>
+        {{ awatar(o, "duzy") }}
+        <span class="podium__nazwa">{{ o.nazwa }}</span>
+        <span class="podium__punkty">{{ o.punkty | liczba }} {{ "pkt" if typ == "miesiac" else "XP" }}</span>
+        <span class="znaczek">{{ o.ranga }}</span>
+    </a>
+    {% endfor %}
+</section>
+
+<section class="tabela">
+    {% for o in lista %}
+    <a href="{{ url_for('profil', user_id=o.id) }}" class="wiersz {{ 'wiersz--top' if o.miejsce <= 3 }}">
+        <span class="wiersz__miejsce">#{{ o.miejsce }}</span>
+        {{ awatar(o) }}
+        <span class="wiersz__nazwa">
+            {{ o.nazwa }}
+            {% if not o.na_serwerze %}<small>poza serwerem</small>{% endif %}
+        </span>
+        <span class="znaczek wiersz__ranga">{{ o.ranga }}</span>
+        <span class="wiersz__punkty">{{ o.punkty | liczba }} <small>{{ "pkt" if typ == "miesiac" else "XP" }}</small></span>
+    </a>
+    {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

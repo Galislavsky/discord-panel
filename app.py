@@ -1,0 +1,202 @@
+"""Panel www z rankingiem XP dla bota na Discorda.
+
+Czyta bazę bota (baza.json) tylko do odczytu – bot zapisuje ją atomowo
+(plik tymczasowy + podmiana), więc strona nigdy nie trafi na uszkodzony plik.
+"""
+
+import json
+import os
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+from flask import Flask, abort, jsonify, render_template, request
+
+from discord_cache import DiscordCache
+
+KATALOG = os.path.dirname(os.path.abspath(__file__))
+
+
+def wczytaj_env(sciezka):
+    """Minimalny parser pliku .env (KLUCZ=wartość), żeby nie wymagać python-dotenv."""
+    if not sciezka or not os.path.exists(sciezka):
+        return
+    with open(sciezka, encoding="utf-8") as f:
+        for linia in f:
+            linia = linia.strip()
+            if linia and not linia.startswith("#") and "=" in linia:
+                klucz, wartosc = linia.split("=", 1)
+                os.environ.setdefault(klucz.strip(), wartosc.strip().strip('"').strip("'"))
+
+
+def wczytaj_konfiguracje():
+    sciezka = os.path.join(KATALOG, "config.json")
+    if not os.path.exists(sciezka):
+        sciezka = os.path.join(KATALOG, "config.example.json")
+    with open(sciezka, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def sciezka_wzgledna(sciezka):
+    """Ścieżki z configu liczymy względem folderu panelu, a nie bieżącego katalogu."""
+    if not sciezka:
+        return None
+    return sciezka if os.path.isabs(sciezka) else os.path.normpath(os.path.join(KATALOG, sciezka))
+
+
+CFG = wczytaj_konfiguracje()
+wczytaj_env(os.path.join(KATALOG, ".env"))
+wczytaj_env(sciezka_wzgledna(CFG.get("plik_env_bota")))
+
+PLIK_BAZY = os.environ.get("PANEL_BAZA") or sciezka_wzgledna(CFG["plik_bazy_bota"])
+STREFA = ZoneInfo(CFG.get("strefa_czasowa", "Europe/Warsaw"))
+RANGI = sorted(((int(prog), nazwa) for prog, nazwa in CFG["rangi"].items()), key=lambda r: r[0])
+
+discord_cache = DiscordCache(
+    token=os.environ.get("DISCORD_TOKEN"),
+    plik_cache=os.path.join(KATALOG, "discord_cache.json"),
+    co_ile_sekund=CFG.get("odswiezanie_discorda_sekundy", 600),
+)
+discord_cache.uruchom()
+
+app = Flask(__name__)
+
+
+# ================= DANE =================
+
+def wczytaj_baze():
+    try:
+        with open(PLIK_BAZY, encoding="utf-8") as f:
+            dane = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+    return {k: v for k, v in dane.items() if k != "METADATA" and k.isdigit()}
+
+
+def ranga(xp):
+    """Zwraca (nazwa, próg_od, próg_do) dla podanej liczby XP."""
+    nazwa, od, do = "Brak rangi", 0, None
+    for prog, n in RANGI:
+        if xp >= prog:
+            nazwa, od = n, prog
+        elif do is None:
+            do = prog
+    return nazwa, od, do
+
+
+def postep(xp, od, do):
+    if do is None:
+        return 100
+    return max(0, min(100, round((xp - od) / (do - od) * 100)))
+
+
+def seria_daily(p):
+    """Seria liczy się tylko, jeśli ostatni bonus był dziś albo wczoraj."""
+    dzis = datetime.now(STREFA).date()
+    if p.get("daily_last") in (dzis.isoformat(), (dzis - timedelta(days=1)).isoformat()):
+        return p.get("daily_streak", 0)
+    return 0
+
+
+def ranking(klucz):
+    baza = wczytaj_baze()
+    posortowani = sorted(
+        ((uid, p) for uid, p in baza.items() if p.get(klucz, 0) > 0),
+        key=lambda x: x[1].get(klucz, 0),
+        reverse=True,
+    )
+    wynik = []
+    for miejsce, (uid, p) in enumerate(posortowani, start=1):
+        xp = p.get("xp", 0)
+        nazwa_rangi, _, _ = ranga(xp)
+        wynik.append({
+            "miejsce": miejsce,
+            "id": uid,
+            **discord_cache.czlonek(uid),
+            "punkty": p.get(klucz, 0),
+            "xp": xp,
+            "monthly_xp": p.get("monthly_xp", 0),
+            "ranga": nazwa_rangi,
+        })
+    return wynik
+
+
+def statystyki(baza):
+    return {
+        "aktywni": sum(1 for p in baza.values() if p.get("xp", 0) > 0),
+        "xp_lacznie": sum(p.get("xp", 0) for p in baza.values()),
+        "xp_miesiac": sum(p.get("monthly_xp", 0) for p in baza.values()),
+    }
+
+
+# ================= WIDOKI =================
+
+@app.context_processor
+def wspolne():
+    return {"serwer": discord_cache.serwer(), "rok": date.today().year}
+
+
+@app.template_filter("liczba")
+def liczba(n):
+    return f"{n:,}".replace(",", " ")
+
+
+@app.route("/")
+def index():
+    typ = "miesiac" if request.args.get("typ") == "miesiac" else "ogolny"
+    klucz = "monthly_xp" if typ == "miesiac" else "xp"
+    lista = ranking(klucz)
+    return render_template(
+        "index.html",
+        typ=typ,
+        podium=lista[:3],
+        lista=lista,
+        stat=statystyki(wczytaj_baze()),
+    )
+
+
+@app.route("/u/<user_id>")
+def profil(user_id):
+    if not user_id.isdigit():
+        abort(404)
+    baza = wczytaj_baze()
+    p = baza.get(user_id)
+    if not p:
+        abort(404)
+
+    xp = p.get("xp", 0)
+    nazwa_rangi, od, do = ranga(xp)
+    miejsce = next((r["miejsce"] for r in ranking("xp") if r["id"] == user_id), None)
+    miejsce_m = next((r["miejsce"] for r in ranking("monthly_xp") if r["id"] == user_id), None)
+
+    return render_template(
+        "profil.html",
+        u={"id": user_id, **discord_cache.czlonek(user_id)},
+        xp=xp,
+        monthly_xp=p.get("monthly_xp", 0),
+        ranga=nazwa_rangi,
+        prog_do=do,
+        brakuje=(do - xp) if do else 0,
+        nastepna=next((n for prog, n in RANGI if prog == do), None),
+        postep=postep(xp, od, do),
+        miejsce=miejsce,
+        miejsce_m=miejsce_m,
+        seria=seria_daily(p),
+    )
+
+
+@app.route("/api/ranking")
+def api_ranking():
+    typ = "monthly_xp" if request.args.get("typ") == "miesiac" else "xp"
+    return jsonify([
+        {k: r[k] for k in ("miejsce", "id", "nazwa", "avatar", "xp", "monthly_xp", "ranga")}
+        for r in ranking(typ)
+    ])
+
+
+@app.errorhandler(404)
+def nie_znaleziono(_):
+    return render_template("404.html"), 404
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 8000)))

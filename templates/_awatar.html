@@ -1,0 +1,5 @@
+{% macro awatar(osoba, rozmiar="") -%}
+<span class="awatar {{ 'awatar--' ~ rozmiar if rozmiar }}" data-litera="{{ osoba.nazwa[0] | upper }}">
+    <img src="{{ osoba.avatar }}" alt="" loading="lazy" onerror="this.remove()">
+</span>
+{%- endmacro %}

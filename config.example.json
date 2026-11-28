@@ -1,0 +1,14 @@
+{
+    "plik_bazy_bota": "../pierwszy-bot/baza.json",
+    "plik_env_bota": "../pierwszy-bot/.env",
+    "strefa_czasowa": "Europe/Warsaw",
+    "odswiezanie_discorda_sekundy": 600,
+
+    "rangi": {
+        "1000": "Nowicjusz",
+        "5000": "Bywalec",
+        "20000": "Aktywny",
+        "50000": "Weteran",
+        "100000": "Elita"
+    }
+}
