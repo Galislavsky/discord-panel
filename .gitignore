@@ -6,6 +6,10 @@ config.json
 discord_cache.json
 discord_cache.json.tmp
 
+# Historia XP (dane uzytkownikow)
+historia.json
+historia.json.tmp
+
 # Python
 __pycache__/
 *.pyc
