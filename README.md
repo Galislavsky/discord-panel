@@ -9,11 +9,12 @@ It reads the bot's XP database and shows rankings and member profiles in the bro
 
 ## Features
 
-- **All-time leaderboard** – podium for the top 3 and a full list with ranks
+- **All-time leaderboard** (`/ranking`) – podium for the top 3 and a full list with ranks
 - **Monthly leaderboard** – the race for the VIP role
 - **Member profiles** – XP, rank, progress bar to the next rank, monthly points, `!daily` streak
 - **Server stats** – active members, total XP, member count
-- **About page** – server description, live online count, invite button, rules and command list (all from the config)
+- **Home page** – server description, live online count, invite button, top 3 podium, activity charts, rules and command list
+- **Activity charts** – daily XP history collected by cron; server-side SVG charts (total XP, active members per day, per-member progress) – no JavaScript
 - **Link previews** – Open Graph tags on every page; profile links get a 1200×630 card image rendered with Pillow
 - **JSON API** – `/api/ranking` and `/api/ranking?typ=miesiac`
 - **Discord data** – nicknames, avatars and server icon fetched from the Discord API in the background
@@ -54,6 +55,12 @@ Run under PM2:
 
 ```bash
 pm2 start "venv/bin/gunicorn -w 1 --threads 4 -b 127.0.0.1:8000 app:app" --name discord-panel
+```
+
+Daily XP history for the charts (cron, once a day):
+
+```bash
+20 4 * * * cd ~/discord-boty/discord-panel && venv/bin/python historia.py ../pierwszy-bot/baza.json historia.json
 ```
 
 Then put nginx in front of it – see [`nginx.conf.example`](nginx.conf.example).

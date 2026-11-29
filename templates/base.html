@@ -29,16 +29,16 @@
 <body>
     <header class="naglowek">
         <div class="kontener naglowek__wnetrze">
-            <a href="{{ url_for('index') }}" class="logo">
+            <a href="{{ url_for('o_serwerze') }}" class="logo">
                 <span class="awatar awatar--maly" data-litera="{{ nazwa_serwera[0] }}">
                     {% if serwer.ikona %}<img src="{{ serwer.ikona }}" alt="" onerror="this.remove()">{% endif %}
                 </span>
                 <span>{{ nazwa_serwera }}</span>
             </a>
             <nav class="menu">
+                <a href="{{ url_for('o_serwerze') }}" class="{{ 'aktywny' if request.endpoint == 'o_serwerze' }}">Start</a>
                 <a href="{{ url_for('index') }}" class="{{ 'aktywny' if request.endpoint == 'index' and request.args.get('typ') != 'miesiac' }}">Ranking</a>
                 <a href="{{ url_for('index', typ='miesiac') }}" class="{{ 'aktywny' if request.args.get('typ') == 'miesiac' }}">Ten miesiąc</a>
-                <a href="{{ url_for('o_serwerze') }}" class="{{ 'aktywny' if request.endpoint == 'o_serwerze' }}">O serwerze</a>
             </nav>
         </div>
     </header>

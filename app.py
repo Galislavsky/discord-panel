@@ -11,9 +11,10 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import requests
-from flask import Flask, Response, abort, jsonify, render_template, request
+from flask import Flask, Response, abort, jsonify, redirect, render_template, request, url_for
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+import historia
 import karta
 from discord_cache import DiscordCache
 
@@ -52,6 +53,7 @@ wczytaj_env(os.path.join(KATALOG, ".env"))
 wczytaj_env(sciezka_wzgledna(CFG.get("plik_env_bota")))
 
 PLIK_BAZY = os.environ.get("PANEL_BAZA") or sciezka_wzgledna(CFG["plik_bazy_bota"])
+PLIK_HISTORII = os.environ.get("PANEL_HISTORIA") or os.path.join(KATALOG, "historia.json")
 STREFA = ZoneInfo(CFG.get("strefa_czasowa", "Europe/Warsaw"))
 RANGI = sorted(((int(prog), nazwa) for prog, nazwa in CFG["rangi"].items()), key=lambda r: r[0])
 
@@ -148,7 +150,7 @@ def liczba(n):
     return f"{n:,}".replace(",", " ")
 
 
-@app.route("/")
+@app.route("/ranking")
 def index():
     typ = "miesiac" if request.args.get("typ") == "miesiac" else "ogolny"
     klucz = "monthly_xp" if typ == "miesiac" else "xp"
@@ -160,6 +162,17 @@ def index():
         lista=lista,
         stat=statystyki(wczytaj_baze()),
     )
+
+
+def wykres_profilu(user_id, xp):
+    """Wykres XP z historii, uzupełniony o dzisiejszy stan (historia zapisuje się raz na dobę)."""
+    punkty = historia.seria_uzytkownika(historia.wczytaj(PLIK_HISTORII), user_id)
+    dzis = date.today().isoformat()
+    if punkty and punkty[-1][0] == dzis:
+        punkty[-1] = (dzis, xp)
+    else:
+        punkty.append((dzis, xp))
+    return historia.wykres_liniowy(punkty, "XP")
 
 
 @app.route("/u/<user_id>")
@@ -190,13 +203,29 @@ def profil(user_id):
         miejsce_m=miejsce_m,
         seria=seria_daily(p),
         og_obraz=request.url_root.rstrip("/") + f"/u/{user_id}/karta.png?v={xp}",
+        wykres=wykres_profilu(user_id, xp),
+    )
+
+
+@app.route("/")
+def o_serwerze():
+    baza = wczytaj_baze()
+    hist = historia.wczytaj(PLIK_HISTORII)
+    # dzisiejszy stan na żywo (historia zapisuje się raz na dobę)
+    hist[date.today().isoformat()] = {k: v.get("xp", 0) for k, v in baza.items() if v.get("xp", 0) > 0}
+    seria = historia.seria_serwera(hist)
+    return render_template(
+        "serwer.html",
+        stat=statystyki(baza),
+        podium=ranking("xp")[:3],
+        wykres_xp=historia.wykres_liniowy([(d, xp) for d, xp, _ in seria], "XP łącznie"),
+        wykres_aktywni=historia.wykres_slupkowy([(d, a) for d, _, a in seria if a is not None], "aktywnych osób"),
     )
 
 
 @app.route("/serwer")
-def o_serwerze():
-    baza = wczytaj_baze()
-    return render_template("serwer.html", stat=statystyki(baza))
+def stary_adres_serwera():
+    return redirect(url_for("o_serwerze"), code=301)
 
 
 _karty = {}

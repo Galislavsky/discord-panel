@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block tytul %}O serwerze{% endblock %}
+{% from "_awatar.html" import awatar %}
+{% block tytul %}Strona główna{% endblock %}
 {% block og_tytul %}{{ serwer.nazwa or "Serwer Discord" }} – dołącz do nas!{% endblock %}
 
 {% block tresc %}
@@ -28,6 +29,44 @@
     {% endif %}
     <div class="kafel"><span class="kafel__liczba">{{ stat.aktywni | liczba }}</span><span class="kafel__opis">osób w rankingu</span></div>
     <div class="kafel"><span class="kafel__liczba">{{ stat.xp_lacznie | liczba }}</span><span class="kafel__opis">XP zdobytego łącznie</span></div>
+</section>
+
+{% if podium %}
+<section class="sekcja">
+    <div class="sekcja__naglowek">
+        <h2>Najaktywniejsi</h2>
+        <a href="{{ url_for('index') }}" class="sekcja__link">Pełny ranking →</a>
+    </div>
+    <div class="podium podium--start">
+        {% for o in podium %}
+        <a href="{{ url_for('profil', user_id=o.id) }}" class="podium__miejsce podium__miejsce--{{ o.miejsce }}">
+            <span class="podium__medal">{{ ["🥇", "🥈", "🥉"][loop.index0] }}</span>
+            {{ awatar(o, "duzy") }}
+            <span class="podium__nazwa">{{ o.nazwa }}</span>
+            <span class="podium__punkty">{{ o.punkty | liczba }} XP</span>
+            <span class="znaczek">{{ o.ranga }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="sekcja">
+    <h2>Aktywność serwera</h2>
+    {% if wykres_xp %}
+    <div class="karta-wykresu">
+        <h3>XP zdobyte łącznie</h3>
+        {{ wykres_xp | safe }}
+    </div>
+    {% if wykres_aktywni %}
+    <div class="karta-wykresu">
+        <h3>Aktywne osoby każdego dnia</h3>
+        {{ wykres_aktywni | safe }}
+    </div>
+    {% endif %}
+    {% else %}
+    <p class="pusto pusto--maly">📈 Wykresy aktywności pojawią się, gdy zbierze się kilka dni danych.</p>
+    {% endif %}
 </section>
 
 <section class="sekcja">

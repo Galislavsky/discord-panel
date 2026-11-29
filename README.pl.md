@@ -7,11 +7,12 @@ Czyta bazę XP bota i pokazuje rankingi oraz profile członków w przeglądarce.
 
 ## Funkcje
 
-- **Ranking ogólny** – podium top 3 i pełna lista z rangami
+- **Ranking ogólny** (`/ranking`) – podium top 3 i pełna lista z rangami
 - **Ranking miesięczny** – wyścig o rangę VIP
 - **Profile członków** – XP, ranga, pasek postępu do następnej rangi, punkty miesięczne, seria `!daily`
 - **Statystyki serwera** – aktywne osoby, łączne XP, liczba członków
-- **Strona „O serwerze”** – opis, liczba osób online na żywo, przycisk zaproszenia, regulamin i lista komend (wszystko z configu)
+- **Strona główna** – opis, liczba osób online na żywo, przycisk zaproszenia, podium top 3, wykresy aktywności, regulamin i lista komend
+- **Wykresy aktywności** – dzienna historia XP zbierana przez crona; wykresy SVG rysowane po stronie serwera (łączne XP, aktywne osoby, postęp każdej osoby) – bez JavaScriptu
 - **Podglądy linków** – tagi Open Graph na każdej stronie; link do profilu pokazuje kartę 1200×630 generowaną w Pillow
 - **API w JSON** – `/api/ranking` i `/api/ranking?typ=miesiac`
 - **Dane z Discorda** – nicki, avatary i ikona serwera pobierane w tle przez Discord API
@@ -52,6 +53,12 @@ Uruchomienie pod PM2:
 
 ```bash
 pm2 start "venv/bin/gunicorn -w 1 --threads 4 -b 127.0.0.1:8000 app:app" --name discord-panel
+```
+
+Dzienna historia XP do wykresów (cron, raz na dobę):
+
+```bash
+20 4 * * * cd ~/discord-boty/discord-panel && venv/bin/python historia.py ../pierwszy-bot/baza.json historia.json
 ```
 
 Na koniec nginx jako pośrednik – zobacz [`nginx.conf.example`](nginx.conf.example).

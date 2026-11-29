@@ -233,3 +233,23 @@ code { background: var(--panel-2); padding: 1px 6px; border-radius: 6px; font-si
     .powitanie { gap: 20px; padding-top: 28px; }
     .awatar--serwer { --r: 96px; border-radius: 24px; }
 }
+
+/* ---------- wykresy ---------- */
+
+.sekcja__naglowek { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sekcja__link { color: var(--akcent-jasny); font-weight: 600; }
+.sekcja__link:hover { text-decoration: underline; }
+.podium--start { margin: 8px 0 0; }
+
+.karta-wykresu { background: var(--panel); border: 1px solid var(--linia); border-radius: var(--promien); padding: 18px 18px 8px; margin-bottom: 14px; }
+.karta-wykresu h3 { margin: 0 0 6px; font-size: 1rem; color: var(--szary); font-weight: 600; }
+.wykres { width: 100%; height: auto; display: block; }
+.wykres__siatka { stroke: var(--linia); stroke-width: 1; stroke-dasharray: 3 4; }
+.wykres__os { fill: var(--szary); font-size: 13px; font-family: inherit; }
+.wykres__linia { fill: none; stroke: var(--akcent-jasny); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.wykres__pole { fill: rgba(88, 101, 242, .18); }
+.wykres__punkt { fill: var(--panel); stroke: var(--akcent-jasny); stroke-width: 2.5; }
+.wykres__punkt:hover { fill: var(--akcent-jasny); }
+.wykres__slupek { fill: var(--akcent); }
+.wykres__slupek:hover { fill: var(--akcent-jasny); }
+.pusto--maly { padding: 24px; background: var(--panel); border-radius: var(--promien); }

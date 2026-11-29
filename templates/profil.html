@@ -30,7 +30,16 @@
     <div class="statystyki statystyki--karta">
         <div class="kafel"><span class="kafel__liczba">{{ xp | liczba }}</span><span class="kafel__opis">XP łącznie</span></div>
         <div class="kafel"><span class="kafel__liczba">{{ monthly_xp | liczba }}</span><span class="kafel__opis">pkt w tym miesiącu{% if miejsce_m %} · #{{ miejsce_m }}{% endif %}</span></div>
-        <div class="kafel"><span class="kafel__liczba">{{ seria }} 🔥</span><span class="kafel__opis">seria !daily (dni)</span></div>
+        <div class="kafel"><span class="kafel__liczba">{{ seria }} 🔥</span><span class="kafel__opis">seria /daily (dni)</span></div>
     </div>
+</section>
+
+<section class="sekcja">
+    <h2>Postęp XP</h2>
+    {% if wykres %}
+    <div class="karta-wykresu">{{ wykres | safe }}</div>
+    {% else %}
+    <p class="pusto pusto--maly">📈 Wykres postępu pojawi się, gdy zbierze się kilka dni danych.</p>
+    {% endif %}
 </section>
 {% endblock %}
