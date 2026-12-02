@@ -28,5 +28,15 @@
                 "tresc": "nie wysyłaj zaproszeń na inne serwery."
             }
         ]
+    },
+    "port_api_bota": 8765,
+    "monitoring": {
+        "domena": "",
+        "procesy_pm2": [
+            "PierwszyBot",
+            "discord-panel"
+        ],
+        "katalog_kopii": "../kopie-bazy",
+        "prog_dysku_procent": 85
     }
 }

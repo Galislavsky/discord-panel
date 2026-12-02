@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_awatar.html" import awatar %}
+{% block tytul %}Moje konto{% endblock %}
+
+{% block tresc %}
+<section class="karta karta--konto">
+    <div class="karta__gora">
+        {{ awatar(ja, "duzy") }}
+        <div>
+            <h1>{{ ja.nazwa }}</h1>
+            <span class="znaczek znaczek--duzy">{{ ranga }}</span>
+            <span class="znaczek znaczek--szary">{{ xp | liczba }} XP</span>
+        </div>
+    </div>
+    <div class="przyciski-konta">
+        <a href="{{ url_for('profil', user_id=ja.id) }}" class="przycisk przycisk--drugi przycisk--maly">👤 Mój profil</a>
+        {% if admin %}<a href="{{ url_for('admin') }}" class="przycisk przycisk--maly">🛠️ Panel admina</a>{% endif %}
+    </div>
+</section>
+
+<section class="sekcja">
+    <h2>Ustawienia</h2>
+    <form method="post" class="formularz">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label class="pole">
+            <span>🎂 Urodziny <small>dzień i miesiąc, np. 15.03 – zostaw puste, żeby usunąć</small></span>
+            <input type="text" name="urodziny" value="{{ urodziny }}" placeholder="DD.MM" maxlength="10" inputmode="numeric">
+        </label>
+        <label class="pole pole--checkbox">
+            <input type="checkbox" name="ukryty" value="1" {{ "checked" if ukryty }}>
+            <span>🙈 Ukryj mnie na stronie <small>profil, rankingi i urodziny – XP nadal się nalicza</small></span>
+        </label>
+        <button class="przycisk">Zapisz</button>
+    </form>
+</section>
+{% endblock %}

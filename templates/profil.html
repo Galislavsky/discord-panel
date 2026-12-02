@@ -5,6 +5,12 @@
 
 {% block tresc %}
 <a href="{{ url_for('index') }}" class="wstecz">← Wróć do rankingu</a>
+{% if ja and ja.id == u.id %}
+<div class="komunikat komunikat--info">
+    {% if ukryty %}🙈 Twój profil jest ukryty – widzisz go tylko Ty.{% else %}👋 To Twój profil.{% endif %}
+    <a href="{{ url_for('konto') }}">Zmień ustawienia →</a>
+</div>
+{% endif %}
 
 <section class="karta">
     <div class="karta__gora">

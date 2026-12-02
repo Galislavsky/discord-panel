@@ -6,12 +6,17 @@ Czyta bazę bota (baza.json) tylko do odczytu – bot zapisuje ją atomowo
 
 import json
 import os
+import secrets
+import time
+from functools import wraps
+from urllib.parse import urlencode
 import threading
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import requests
-from flask import Flask, Response, abort, jsonify, redirect, render_template, request, url_for
+from flask import (Flask, Response, abort, flash, jsonify, redirect, render_template, request, session,
+                   url_for)
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import historia
@@ -70,6 +75,18 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 SERWER_INFO = CFG.get("serwer", {})
 
+# Logowanie przez Discord (OAuth2) – włączone, gdy w .env jest DISCORD_CLIENT_SECRET i PANEL_SECRET_KEY
+CLIENT_SECRET = os.environ.get("DISCORD_CLIENT_SECRET", "")
+app.secret_key = os.environ.get("PANEL_SECRET_KEY") or secrets.token_hex(32)
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.environ.get("PANEL_HTTPS", "1") == "1",
+    PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+)
+API_BOTA = f"http://127.0.0.1:{CFG.get('port_api_bota', 8765)}"
+TOKEN_API = os.environ.get("PANEL_API_TOKEN", "")
+
 
 # ================= DANE =================
 
@@ -108,7 +125,7 @@ def najblizsze_urodziny(baza, ile=6):
     lista = []
     for uid, p in baza.items():
         u = p.get("urodziny")
-        if not u:
+        if not u or p.get("ukryty"):
             continue
         m, d = map(int, u.split("-"))
         for rok in (dzis.year, dzis.year + 1):
@@ -163,7 +180,7 @@ def seria_daily(p):
 def ranking(klucz):
     baza = wczytaj_baze()
     posortowani = sorted(
-        ((uid, p) for uid, p in baza.items() if p.get(klucz, 0) > 0),
+        ((uid, p) for uid, p in baza.items() if p.get(klucz, 0) > 0 and not p.get("ukryty")),
         key=lambda x: x[1].get(klucz, 0),
         reverse=True,
     )
@@ -195,7 +212,8 @@ def statystyki(baza):
 
 @app.context_processor
 def wspolne():
-    return {"serwer": discord_cache.serwer(), "info": SERWER_INFO, "rok": date.today().year}
+    return {"serwer": discord_cache.serwer(), "info": SERWER_INFO, "rok": date.today().year,
+            "ja": session.get("ja"), "logowanie_wlaczone": bool(CLIENT_SECRET), "csrf": token_csrf() if session.get("ja") else ""}
 
 
 @app.template_filter("liczba")
@@ -234,7 +252,7 @@ def profil(user_id):
         abort(404)
     baza = wczytaj_baze()
     p = baza.get(user_id)
-    if not p:
+    if not p or (p.get("ukryty") and zalogowany_id() != user_id):
         abort(404)
 
     xp = p.get("xp", 0)
@@ -258,6 +276,7 @@ def profil(user_id):
         og_obraz=request.url_root.rstrip("/") + f"/u/{user_id}/karta.png?v={xp}",
         wykres=wykres_profilu(user_id, xp),
         odznaki=odznaki_uzytkownika(p, wczytaj_meta()),
+        ukryty=bool(p.get("ukryty")),
     )
 
 
@@ -294,7 +313,7 @@ def karta_png(user_id):
     if not user_id.isdigit():
         abort(404)
     p = wczytaj_baze().get(user_id)
-    if not p:
+    if not p or p.get("ukryty"):
         abort(404)
     xp = p.get("xp", 0)
     nazwa_rangi, od, do = ranga(xp)
@@ -329,6 +348,230 @@ def api_ranking():
         {k: r[k] for k in ("miejsce", "id", "nazwa", "avatar", "xp", "monthly_xp", "ranga")}
         for r in ranking(typ)
     ])
+
+
+# ================= LOGOWANIE PRZEZ DISCORD =================
+
+DISCORD_API = "https://discord.com/api/v10"
+_client_id = None
+_admini = {}  # user_id -> (czy_admin, kiedy_sprawdzono)
+UPRAWNIENIA_ADMINA = 0x8 | 0x20  # Administrator lub Zarządzanie serwerem
+
+
+def zapytanie_bota(metoda, sciezka, **kwargs):
+    """Zapytanie do Discord API z tokenem bota."""
+    r = requests.request(metoda, f"{DISCORD_API}{sciezka}", timeout=10,
+                         headers={"Authorization": f"Bot {os.environ.get('DISCORD_TOKEN', '')}"}, **kwargs)
+    r.raise_for_status()
+    return r.json()
+
+
+def client_id():
+    """ID aplikacji = ID bota, więc nie trzeba go wpisywać do configu."""
+    global _client_id
+    if not _client_id:
+        _client_id = os.environ.get("DISCORD_CLIENT_ID") or zapytanie_bota("GET", "/oauth2/applications/@me")["id"]
+    return _client_id
+
+
+def adres_powrotu():
+    return url_for("logowanie_powrot", _external=True)
+
+
+def zalogowany_id():
+    ja = session.get("ja")
+    return ja["id"] if ja else None
+
+
+def czy_admin(user_id):
+    """Właściciel serwera albo rola z uprawnieniem Administrator / Zarządzanie serwerem (cache 5 min)."""
+    zapis = _admini.get(user_id)
+    if zapis and time.time() - zapis[1] < 300:
+        return zapis[0]
+    wynik = False
+    try:
+        gid = discord_cache.serwer().get("id")
+        if gid:
+            g = zapytanie_bota("GET", f"/guilds/{gid}")
+            if g.get("owner_id") == user_id:
+                wynik = True
+            else:
+                czlonek = zapytanie_bota("GET", f"/guilds/{gid}/members/{user_id}")
+                role = {r["id"]: int(r["permissions"]) for r in g.get("roles", [])}
+                uprawnienia = role.get(gid, 0)  # @everyone
+                for rid in czlonek.get("roles", []):
+                    uprawnienia |= role.get(rid, 0)
+                wynik = bool(uprawnienia & UPRAWNIENIA_ADMINA)
+    except requests.RequestException:
+        wynik = False
+    _admini[user_id] = (wynik, time.time())
+    return wynik
+
+
+def token_csrf():
+    if "csrf" not in session:
+        session["csrf"] = secrets.token_urlsafe(24)
+    return session["csrf"]
+
+
+def sprawdz_csrf():
+    if not secrets.compare_digest(request.form.get("csrf", ""), session.get("csrf", "")):
+        abort(400)
+
+
+def wymaga_logowania(f):
+    @wraps(f)
+    def opakowanie(*args, **kwargs):
+        if not zalogowany_id():
+            return redirect(url_for("logowanie", dalej=request.path))
+        return f(*args, **kwargs)
+    return opakowanie
+
+
+def wymaga_admina(f):
+    @wraps(f)
+    @wymaga_logowania
+    def opakowanie(*args, **kwargs):
+        if not czy_admin(zalogowany_id()):
+            abort(403)
+        return f(*args, **kwargs)
+    return opakowanie
+
+
+def bezpieczny_powrot(sciezka):
+    return sciezka if sciezka and sciezka.startswith("/") and not sciezka.startswith("//") else url_for("konto")
+
+
+@app.route("/logowanie")
+def logowanie():
+    if not CLIENT_SECRET:
+        abort(404)
+    session["oauth_stan"] = secrets.token_urlsafe(24)
+    session["dalej"] = bezpieczny_powrot(request.args.get("dalej"))
+    parametry = {"client_id": client_id(), "redirect_uri": adres_powrotu(), "response_type": "code",
+                 "scope": "identify", "state": session["oauth_stan"], "prompt": "none"}
+    return redirect("https://discord.com/oauth2/authorize?" + urlencode(parametry))
+
+
+@app.route("/logowanie/powrot")
+def logowanie_powrot():
+    stan = session.pop("oauth_stan", None)
+    if not CLIENT_SECRET or not stan or request.args.get("state") != stan or not request.args.get("code"):
+        flash("Logowanie przerwane. Spróbuj jeszcze raz.", "blad")
+        return redirect(url_for("o_serwerze"))
+    try:
+        token = requests.post(f"{DISCORD_API}/oauth2/token", timeout=10, data={
+            "grant_type": "authorization_code", "code": request.args["code"], "redirect_uri": adres_powrotu(),
+        }, auth=(client_id(), CLIENT_SECRET))
+        token.raise_for_status()
+        u = requests.get(f"{DISCORD_API}/users/@me", timeout=10,
+                         headers={"Authorization": f"Bearer {token.json()['access_token']}"})
+        u.raise_for_status()
+        u = u.json()
+    except (requests.RequestException, KeyError):
+        flash("Nie udało się zalogować przez Discord. Spróbuj ponownie.", "blad")
+        return redirect(url_for("o_serwerze"))
+    dalej = session.pop("dalej", None)
+    session.clear()  # nowa sesja po zalogowaniu
+    session.permanent = True
+    czl = discord_cache.czlonek(u["id"])
+    session["ja"] = {"id": u["id"], "nazwa": czl["nazwa"] if czl["na_serwerze"] else (u.get("global_name") or u["username"]),
+                     "avatar": czl["avatar"]}
+    _admini.pop(u["id"], None)
+    session["admin"] = czy_admin(u["id"])
+    return redirect(bezpieczny_powrot(dalej))
+
+
+@app.route("/wyloguj", methods=["POST"])
+def wyloguj():
+    sprawdz_csrf()
+    session.clear()
+    return redirect(url_for("o_serwerze"))
+
+
+def do_bota(metoda, sciezka, dane=None):
+    """Zmiany w bazie robi bot (lokalne API), żeby strona i bot nie nadpisywały sobie danych."""
+    if not TOKEN_API:
+        return None, "Brak połączenia z botem (PANEL_API_TOKEN)."
+    try:
+        r = requests.request(metoda, f"{API_BOTA}{sciezka}", json=dane, timeout=8, headers={"X-Token": TOKEN_API})
+        wynik = r.json()
+    except (requests.RequestException, ValueError):
+        return None, "Bot nie odpowiada – spróbuj za chwilę."
+    if r.status_code != 200:
+        return None, wynik.get("blad", "Błąd bota.")
+    return wynik, None
+
+
+@app.route("/konto", methods=["GET", "POST"])
+@wymaga_logowania
+def konto():
+    uid = zalogowany_id()
+    if request.method == "POST":
+        sprawdz_csrf()
+        data = request.form.get("urodziny", "").strip()
+        _, blad = do_bota("POST", "/ustawienia", {
+            "user_id": uid, "urodziny": data, "ukryty": request.form.get("ukryty") == "1"})
+        flash(blad or "Zapisano ustawienia.", "blad" if blad else "ok")
+        return redirect(url_for("konto"))
+    p = wczytaj_baze().get(uid, {})
+    urodziny = ""
+    if p.get("urodziny"):
+        m, d = p["urodziny"].split("-")
+        urodziny = f"{int(d)}.{m}"
+    xp = p.get("xp", 0)
+    return render_template("konto.html", p=p, xp=xp, ranga=ranga(xp)[0], urodziny=urodziny,
+                           ukryty=bool(p.get("ukryty")), admin=czy_admin(uid))
+
+
+@app.route("/admin", methods=["GET", "POST"])
+@wymaga_admina
+def admin():
+    ja = session["ja"]
+    if request.method == "POST":
+        sprawdz_csrf()
+        akcja = request.form.get("akcja")
+        if akcja == "ogloszenie":
+            wynik, blad = do_bota("POST", "/ogloszenie", {"tresc": request.form.get("tresc", ""), "autor": ja["nazwa"]})
+            komunikat = f"Ogłoszenie wysłane na #{wynik['kanal']}." if wynik else None
+        elif akcja == "xp":
+            try:
+                zmiana = int(request.form.get("zmiana", "0"))
+                uid = str(int(request.form.get("user_id", "")))
+            except ValueError:
+                zmiana, uid = 0, None
+            if not uid or not zmiana or abs(zmiana) > 1_000_000:
+                wynik, blad = None, "Wybierz osobę i podaj liczbę XP (np. 500 albo -200)."
+            else:
+                wynik, blad = do_bota("POST", "/xp", {"user_id": uid, "zmiana": zmiana, "autor": ja["nazwa"],
+                                                      "miesieczne": request.form.get("miesieczne") == "1"})
+            komunikat = (f"{discord_cache.czlonek(uid)['nazwa']}: {zmiana:+} XP (teraz {wynik['xp']} XP)."
+                         if wynik else None)
+        elif akcja == "reset_ostrzezen":
+            wynik, blad = do_bota("POST", "/ostrzezenia", {"user_id": request.form.get("user_id", "0")})
+            komunikat = "Wyzerowano ostrzeżenia." if wynik else None
+        else:
+            abort(400)
+        flash(blad or komunikat, "blad" if blad else "ok")
+        return redirect(url_for("admin"))
+
+    zdrowie, blad_bota = do_bota("GET", "/zdrowie")
+    ostrz, _ = do_bota("GET", "/ostrzezenia")
+    ostrzezenia = sorted(({"id": k, "liczba": v, **discord_cache.czlonek(k)}
+                          for k, v in (ostrz or {}).get("ostrzezenia", {}).items()), key=lambda x: -x["liczba"])
+    baza = wczytaj_baze()
+    osoby = sorted(({"id": k, "xp": v.get("xp", 0), **discord_cache.czlonek(k)} for k, v in baza.items()),
+                   key=lambda x: x["nazwa"].lower())
+    if zdrowie:
+        sekundy = int(time.time() - zdrowie["dziala_od"])
+        zdrowie["czas"] = f"{sekundy // 86400} d {sekundy % 86400 // 3600} h {sekundy % 3600 // 60} min"
+    return render_template("admin.html", zdrowie=zdrowie, blad_bota=blad_bota, ostrzezenia=ostrzezenia,
+                           osoby=osoby, stat=statystyki(baza))
+
+
+@app.errorhandler(403)
+def brak_dostepu(_):
+    return render_template("404.html", kod=403, komunikat="Ta strona jest tylko dla administracji serwera."), 403
 
 
 @app.errorhandler(404)

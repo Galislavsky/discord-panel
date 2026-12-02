@@ -12,6 +12,9 @@ Czyta bazę XP bota i pokazuje rankingi oraz profile członków w przeglądarce.
 - **Profile członków** – XP, ranga, pasek postępu do następnej rangi, punkty miesięczne, seria `!daily`, odznaki z postępem
 - **Galeria VIP-ów** – wszyscy dotychczasowi „użytkownicy miesiąca”
 - **Najbliższe urodziny** – kolejne urodziny osób, które ustawiły datę w bocie
+- **Logowanie przez Discord (OAuth2)** – członkowie logują się Discordem i mogą ustawić urodziny albo ukryć się na stronie
+- **Panel admina** – dla właściciela i ról z uprawnieniem Administrator / Zarządzanie serwerem: status bota, ogłoszenia, korekta XP, zerowanie ostrzeżeń
+- **Monitoring** (`monitor.py`, cron) – co 5 minut sprawdza bota, stronę, dysk i certyfikat HTTPS; wysyła wiadomość prywatną na Discordzie, gdy coś padnie i gdy wróci do normy; w poniedziałek raport tygodniowy
 - **Statystyki serwera** – aktywne osoby, łączne XP, liczba członków
 - **Strona główna** – opis, liczba osób online na żywo, przycisk zaproszenia, podium top 3, wykresy aktywności, regulamin i lista komend
 - **Wykresy aktywności** – dzienna historia XP zbierana przez crona; wykresy SVG rysowane po stronie serwera (łączne XP, aktywne osoby, postęp każdej osoby) – bez JavaScriptu
@@ -24,6 +27,8 @@ Czyta bazę XP bota i pokazuje rankingi oraz profile członków w przeglądarce.
 ## Jak to działa
 
 - Bot zapisuje bazę atomowo (plik tymczasowy + podmiana), więc panel może ją bezpiecznie czytać w każdej chwili – tylko do odczytu.
+- Zmiany ze strony (ustawienia, XP, ogłoszenia) przechodzą przez lokalne API bota (127.0.0.1, wspólny token), więc bazę zapisuje zawsze tylko jeden proces.
+- Sesje: podpisane ciasteczka (HttpOnly, Secure, SameSite=Lax), token CSRF w każdym formularzu, sprawdzanie `state` w OAuth2; strona prosi tylko o zakres `identify` i nie zapisuje tokenu Discorda.
 - Wątek w tle co 10 minut odświeża dane z Discorda i obsługuje limity zapytań (`429 retry_after`).
 - Na produkcji: **Gunicorn** za **nginx**, proces pilnowany przez **PM2**.
 

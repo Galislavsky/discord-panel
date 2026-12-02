@@ -82,6 +82,8 @@ class DiscordCache:
         g = self._get(f"/guilds/{serwery[0]['id']}", params={"with_counts": "true"})
 
         serwer = {
+            "id": g["id"],
+            "wlasciciel": g.get("owner_id"),
             "nazwa": g["name"],
             "ikona": f"{CDN}/icons/{g['id']}/{g['icon']}.png?size=128" if g.get("icon") else None,
             "czlonkowie": g.get("approximate_member_count"),

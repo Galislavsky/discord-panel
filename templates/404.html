@@ -1,10 +1,15 @@
 {% extends "base.html" %}
-{% block tytul %}Nie znaleziono{% endblock %}
+{% block tytul %}{{ "Brak dostępu" if kod == 403 else "Nie znaleziono" }}{% endblock %}
 
 {% block tresc %}
 <section class="hero">
+    {% if kod == 403 %}
+    <h1>403 – brak dostępu</h1>
+    <p>{{ komunikat }}</p>
+    {% else %}
     <h1>404 – nic tu nie ma</h1>
     <p>Ten użytkownik nie ma jeszcze punktów albo strona nie istnieje.</p>
+    {% endif %}
     <p><a href="{{ url_for('index') }}" class="wstecz">← Wróć do rankingu</a></p>
 </section>
 {% endblock %}

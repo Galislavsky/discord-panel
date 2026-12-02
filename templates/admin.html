@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block tytul %}Panel admina{% endblock %}
+
+{% block tresc %}
+<section class="hero">
+    <h1>🛠️ Panel admina</h1>
+    <p>Zmiany wykonuje bot – działają od razu na serwerze.</p>
+</section>
+
+<div class="statystyki">
+    <div class="kafel">
+        {% if zdrowie and zdrowie.ok %}
+        <span class="kafel__liczba"><span class="kropka-online"></span>Działa</span>
+        <span class="kafel__opis">bot · ping {{ zdrowie.ping_ms }} ms · od {{ zdrowie.czas }}</span>
+        {% else %}
+        <span class="kafel__liczba">⚠️ Brak</span><span class="kafel__opis">{{ blad_bota or "bot nie odpowiada" }}</span>
+        {% endif %}
+    </div>
+    <div class="kafel"><span class="kafel__liczba">{{ serwer.czlonkowie or "—" }}</span><span class="kafel__opis">członków · {{ serwer.online or 0 }} online</span></div>
+    <div class="kafel"><span class="kafel__liczba">{{ stat.xp_miesiac | liczba }}</span><span class="kafel__opis">XP w tym miesiącu</span></div>
+</div>
+
+<section class="sekcja">
+    <h2>📢 Ogłoszenie aktualizacji</h2>
+    <p class="sekcja__wstep">Trafi na kanał ogłoszeń z pingiem roli Aktualizacje – jak <code>!aktualizacja</code>.</p>
+    <form method="post" class="formularz" onsubmit="return confirm('Wysłać ogłoszenie na serwer?')">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="akcja" value="ogloszenie">
+        <label class="pole"><textarea name="tresc" rows="5" maxlength="4000" required placeholder="Co nowego na serwerze?"></textarea></label>
+        <button class="przycisk">Wyślij ogłoszenie</button>
+    </form>
+</section>
+
+<section class="sekcja">
+    <h2>⭐ Korekta XP</h2>
+    <p class="sekcja__wstep">Dodaj albo odejmij XP (np. nagroda w konkursie). Bot sam poprawi rangi i zapisze to w logach.</p>
+    <form method="post" class="formularz formularz--rzad">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="akcja" value="xp">
+        <label class="pole"><span>Osoba</span>
+            <select name="user_id" required>
+                <option value="">— wybierz —</option>
+                {% for o in osoby %}<option value="{{ o.id }}">{{ o.nazwa }} ({{ o.xp | liczba }} XP)</option>{% endfor %}
+            </select>
+        </label>
+        <label class="pole"><span>Zmiana XP</span><input type="number" name="zmiana" required placeholder="np. 500 albo -200"></label>
+        <label class="pole pole--checkbox"><input type="checkbox" name="miesieczne" value="1"><span>Także w rankingu miesięcznym</span></label>
+        <button class="przycisk">Zapisz</button>
+    </form>
+</section>
+
+<section class="sekcja">
+    <h2>🚨 Ostrzeżenia za reklamy</h2>
+    {% if ostrzezenia %}
+    <div class="tabela">
+        {% for o in ostrzezenia %}
+        <div class="wiersz wiersz--admin">
+            <span class="awatar awatar--maly" data-litera="{{ o.nazwa[0] }}"><img src="{{ o.avatar }}" alt="" onerror="this.remove()"></span>
+            <span class="wiersz__nazwa">{{ o.nazwa }}</span>
+            <span class="wiersz__punkty">{{ o.liczba }}/3</span>
+            <form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="akcja" value="reset_ostrzezen">
+                <input type="hidden" name="user_id" value="{{ o.id }}"><button class="przycisk przycisk--drugi przycisk--maly">Wyzeruj</button></form>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="sekcja__wstep">Nikt nie ma aktywnych ostrzeżeń. 👌</p>
+    {% endif %}
+</section>
+
+<section class="sekcja">
+    <h2>🤖 Przydatne komendy</h2>
+    <div class="siatka">
+        <div class="cecha"><b>/ankieta</b><p>Ankieta z przyciskami: <code>/ankieta pytanie: Gramy w piątek? opcje: Tak; Nie; Może</code></p></div>
+        <div class="cecha"><b>!rolepanel @rola …</b><p>Panel, w którym każdy sam bierze role, np. <code>!rolepanel @Gry @Muzyka</code></p></div>
+    </div>
+</section>
+{% endblock %}

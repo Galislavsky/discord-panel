@@ -40,10 +40,29 @@
                 <a href="{{ url_for('index') }}" class="{{ 'aktywny' if request.endpoint == 'index' and request.args.get('typ') != 'miesiac' }}">Ranking</a>
                 <a href="{{ url_for('index', typ='miesiac') }}" class="{{ 'aktywny' if request.args.get('typ') == 'miesiac' }}">Ten miesiąc</a>
             </nav>
+            {% if ja %}
+            <details class="konto-menu">
+                <summary class="konto-menu__przycisk" title="{{ ja.nazwa }}">
+                    <span class="awatar awatar--maly" data-litera="{{ ja.nazwa[0] }}"><img src="{{ ja.avatar }}" alt="" onerror="this.remove()"></span>
+                </summary>
+                <div class="konto-menu__lista">
+                    <b>{{ ja.nazwa }}</b>
+                    <a href="{{ url_for('konto') }}">⚙️ Moje konto</a>
+                    <a href="{{ url_for('profil', user_id=ja.id) }}">👤 Mój profil</a>
+                    {% if session.admin %}<a href="{{ url_for('admin') }}">🛠️ Panel admina</a>{% endif %}
+                    <form method="post" action="{{ url_for('wyloguj') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>🚪 Wyloguj</button></form>
+                </div>
+            </details>
+            {% elif logowanie_wlaczone %}
+            <a href="{{ url_for('logowanie', dalej=request.path) }}" class="przycisk przycisk--logowanie">Zaloguj</a>
+            {% endif %}
         </div>
     </header>
 
     <main class="kontener">
+        {% with komunikaty = get_flashed_messages(with_categories=true) %}
+        {% for kategoria, tekst in komunikaty %}<div class="komunikat komunikat--{{ kategoria }}">{{ tekst }}</div>{% endfor %}
+        {% endwith %}
         {% block tresc %}{% endblock %}
     </main>
 
