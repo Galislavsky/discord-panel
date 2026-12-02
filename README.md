@@ -11,7 +11,9 @@ It reads the bot's XP database and shows rankings and member profiles in the bro
 
 - **All-time leaderboard** (`/ranking`) – podium for the top 3 and a full list with ranks
 - **Monthly leaderboard** – the race for the VIP role
-- **Member profiles** – XP, rank, progress bar to the next rank, monthly points, `!daily` streak
+- **Member profiles** – XP, rank, progress bar to the next rank, monthly points, `!daily` streak, achievement badges with progress
+- **VIP gallery** – every past "member of the month"
+- **Upcoming birthdays** – the next birthdays of members who set them in the bot
 - **Server stats** – active members, total XP, member count
 - **Home page** – server description, live online count, invite button, top 3 podium, activity charts, rules and command list
 - **Activity charts** – daily XP history collected by cron; server-side SVG charts (total XP, active members per day, per-member progress) – no JavaScript

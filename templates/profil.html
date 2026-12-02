@@ -34,6 +34,29 @@
     </div>
 </section>
 
+{% set zdobyte, do_zdobycia = odznaki %}
+{% if zdobyte or do_zdobycia %}
+<section class="sekcja">
+    <h2>Odznaki <span class="licznik">{{ zdobyte | length }}/{{ (zdobyte | length) + (do_zdobycia | length) }}</span></h2>
+    <div class="odznaki">
+        {% for o in zdobyte %}
+        <div class="odznaka">
+            <span class="odznaka__emoji">{{ o.emoji }}</span>
+            <div><b>{{ o.nazwa }}</b><span>{{ o.opis }}</span><small>zdobyta {{ o.data }}</small></div>
+        </div>
+        {% endfor %}
+        {% for o in do_zdobycia %}
+        <div class="odznaka odznaka--zablokowana">
+            <span class="odznaka__emoji">{{ o.emoji }}</span>
+            <div><b>{{ o.nazwa }}</b><span>{{ o.opis }}</span>
+                {% if o.prog > 1 %}<div class="odznaka__pasek"><div style="width: {{ o.procent }}%"></div></div><small>{{ o.ile | liczba }} / {{ o.prog | liczba }}</small>{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
 <section class="sekcja">
     <h2>Postęp XP</h2>
     {% if wykres %}

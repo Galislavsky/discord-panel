@@ -9,7 +9,9 @@ Czyta bazę XP bota i pokazuje rankingi oraz profile członków w przeglądarce.
 
 - **Ranking ogólny** (`/ranking`) – podium top 3 i pełna lista z rangami
 - **Ranking miesięczny** – wyścig o rangę VIP
-- **Profile członków** – XP, ranga, pasek postępu do następnej rangi, punkty miesięczne, seria `!daily`
+- **Profile członków** – XP, ranga, pasek postępu do następnej rangi, punkty miesięczne, seria `!daily`, odznaki z postępem
+- **Galeria VIP-ów** – wszyscy dotychczasowi „użytkownicy miesiąca”
+- **Najbliższe urodziny** – kolejne urodziny osób, które ustawiły datę w bocie
 - **Statystyki serwera** – aktywne osoby, łączne XP, liczba członków
 - **Strona główna** – opis, liczba osób online na żywo, przycisk zaproszenia, podium top 3, wykresy aktywności, regulamin i lista komend
 - **Wykresy aktywności** – dzienna historia XP zbierana przez crona; wykresy SVG rysowane po stronie serwera (łączne XP, aktywne osoby, postęp każdej osoby) – bez JavaScriptu

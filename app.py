@@ -82,6 +82,59 @@ def wczytaj_baze():
     return {k: v for k, v in dane.items() if k != "METADATA" and k.isdigit()}
 
 
+def wczytaj_meta():
+    try:
+        with open(PLIK_BAZY, encoding="utf-8") as f:
+            return json.load(f).get("METADATA", {})
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+MIESIACE = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec",
+            "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"]
+
+
+def galeria_vip(meta):
+    wynik = []
+    for wpis in reversed(meta.get("vip_historia", [])):
+        rok, mies = wpis["miesiac"].split("-")
+        wynik.append({"miesiac": f"{MIESIACE[int(mies) - 1]} {rok}", "pkt": wpis.get("pkt"),
+                      "id": wpis["id"], **discord_cache.czlonek(wpis["id"])})
+    return wynik
+
+
+def najblizsze_urodziny(baza, ile=6):
+    dzis = datetime.now(STREFA).date()
+    lista = []
+    for uid, p in baza.items():
+        u = p.get("urodziny")
+        if not u:
+            continue
+        m, d = map(int, u.split("-"))
+        for rok in (dzis.year, dzis.year + 1):
+            try:
+                kiedy = date(rok, m, d)
+            except ValueError:  # 29.02 w roku nieprzestępnym
+                kiedy = date(rok, 2, 28)
+            if kiedy >= dzis:
+                break
+        czl = discord_cache.czlonek(uid)
+        if czl["na_serwerze"]:
+            lista.append({"id": uid, "data": f"{d}.{m:02d}", "za_dni": (kiedy - dzis).days, **czl})
+    return sorted(lista, key=lambda x: x["za_dni"])[:ile]
+
+
+def odznaki_uzytkownika(p, meta):
+    zdobyte, do_zdobycia = [], []
+    for o in meta.get("odznaki_katalog", []):
+        if o["id"] in p.get("odznaki", {}):
+            zdobyte.append({**o, "data": datetime.fromisoformat(p["odznaki"][o["id"]]).strftime("%d.%m.%Y")})
+        else:
+            ile = min(p.get(o["pole"], 0), o["prog"])
+            do_zdobycia.append({**o, "ile": ile, "procent": round(ile / o["prog"] * 100)})
+    return zdobyte, do_zdobycia
+
+
 def ranga(xp):
     """Zwraca (nazwa, próg_od, próg_do) dla podanej liczby XP."""
     nazwa, od, do = "Brak rangi", 0, None
@@ -204,6 +257,7 @@ def profil(user_id):
         seria=seria_daily(p),
         og_obraz=request.url_root.rstrip("/") + f"/u/{user_id}/karta.png?v={xp}",
         wykres=wykres_profilu(user_id, xp),
+        odznaki=odznaki_uzytkownika(p, wczytaj_meta()),
     )
 
 
@@ -220,6 +274,8 @@ def o_serwerze():
         podium=ranking("xp")[:3],
         wykres_xp=historia.wykres_liniowy([(d, xp) for d, xp, _ in seria], "XP łącznie"),
         wykres_aktywni=historia.wykres_slupkowy([(d, a) for d, _, a in seria if a is not None], "aktywnych osób"),
+        vipy=galeria_vip(wczytaj_meta()),
+        urodziny=najblizsze_urodziny(baza),
     )
 
 

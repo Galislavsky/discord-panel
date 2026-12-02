@@ -69,6 +69,39 @@
     {% endif %}
 </section>
 
+{% if vipy or urodziny %}
+<section class="sekcja dwie-kolumny">
+    {% if vipy %}
+    <div>
+        <h2>🏛️ Galeria VIP-ów</h2>
+        <div class="lista-mala">
+            {% for v in vipy %}
+            <a href="{{ url_for('profil', user_id=v.id) }}" class="wiersz-maly {{ 'wiersz-maly--zloty' if loop.first }}">
+                {{ awatar(v) }}
+                <span class="wiersz-maly__tekst"><b>{{ v.nazwa }}</b><small>{{ v.miesiac }}</small></span>
+                <span class="wiersz-maly__prawa">{% if v.pkt %}{{ v.pkt | liczba }} pkt{% else %}👑{% endif %}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% if urodziny %}
+    <div>
+        <h2>🎂 Najbliższe urodziny</h2>
+        <div class="lista-mala">
+            {% for u in urodziny %}
+            <a href="{{ url_for('profil', user_id=u.id) }}" class="wiersz-maly">
+                {{ awatar(u) }}
+                <span class="wiersz-maly__tekst"><b>{{ u.nazwa }}</b><small>{{ u.data }}</small></span>
+                <span class="wiersz-maly__prawa">{% if u.za_dni == 0 %}🎉 dziś!{% elif u.za_dni == 1 %}jutro{% else %}za {{ u.za_dni }} dni{% endif %}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
 <section class="sekcja">
     <h2>Co na ciebie czeka</h2>
     <div class="siatka">
@@ -77,6 +110,8 @@
         <div class="cecha"><span class="cecha__ikona">🎁</span><h3>Codzienny bonus</h3><p>Odbieraj <code>/daily</code> codziennie – im dłuższa seria, tym więcej XP.</p></div>
         <div class="cecha"><span class="cecha__ikona">🏠</span><h3>Własne pokoje</h3><p>Wejdź na kanał „stwórz pokój” i dostań prywatny kanał głosowy dla siebie i znajomych.</p></div>
         <div class="cecha"><span class="cecha__ikona">🎵</span><h3>Muzyka</h3><p>Puszczaj muzykę na kanale głosowym komendą <code>/graj</code> – z kolejką i regulacją głośności.</p></div>
+        <div class="cecha"><span class="cecha__ikona">🏅</span><h3>Odznaki</h3><p>Zbieraj odznaki za aktywność, serie daily, czas na voice i nie tylko – sprawdź <code>/odznaki</code>.</p></div>
+        <div class="cecha"><span class="cecha__ikona">🎂</span><h3>Urodziny</h3><p>Ustaw <code>/urodziny</code>, a w swoim dniu dostaniesz życzenia i bonus XP.</p></div>
         <div class="cecha"><span class="cecha__ikona">🎫</span><h3>Pomoc administracji</h3><p>Masz problem? Otwórz prywatny ticket jednym kliknięciem.</p></div>
     </div>
 </section>
@@ -104,6 +139,8 @@
         <div><code>/graj</code><span>Zagraj muzykę</span></div>
         <div><code>/kolejka</code><span>Kolejka utworów</span></div>
         <div><code>/glosnosc</code><span>Głośność muzyki</span></div>
+        <div><code>/odznaki</code><span>Twoje odznaki</span></div>
+        <div><code>/urodziny</code><span>Ustaw urodziny</span></div>
     </div>
 </section>
 
