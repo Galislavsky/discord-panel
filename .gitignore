@@ -15,3 +15,8 @@ __pycache__/
 *.pyc
 venv/
 .venv/
+
+# Monitoring
+monitor_stan.json
+monitor_stan.json.tmp
+monitor.log
