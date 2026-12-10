@@ -67,6 +67,24 @@
     {% else %}
     <p class="pusto pusto--maly">📈 Wykresy aktywności pojawią się, gdy zbierze się kilka dni danych.</p>
     {% endif %}
+
+    <div class="karta-wykresu">
+        <h3>Kiedy serwer żyje</h3>
+        {% if mapa %}
+        <p class="mapa__opis">Najwięcej dzieje się: <b>{{ mapa.szczyt }}</b> · średnia z ostatnich {{ mapa.dni }} dni (wiadomości i osoby na voice)</p>
+        <div class="mapa" role="img" aria-label="Mapa aktywności serwera w ciągu tygodnia">
+            <span></span>
+            {% for h in range(24) %}<span class="mapa__godzina">{{ h if h % 3 == 0 else "" }}</span>{% endfor %}
+            {% for dzien, komorki in mapa.wiersze %}
+            <span class="mapa__dzien">{{ dzien[:3] }}</span>
+            {% for k in komorki %}<span class="mapa__pole mapa__pole--{{ k.poziom }}" title="{{ dzien }} {{ loop.index0 }}:00–{{ (loop.index0 + 1) % 24 }}:00 · śr. {{ '%.0f' | format(k.w) }} wiad. · {{ '%.1f' | format(k.v) }} os. na voice"></span>{% endfor %}
+            {% endfor %}
+        </div>
+        <div class="mapa__legenda">mniej {% for p in range(5) %}<span class="mapa__pole mapa__pole--{{ p }}"></span>{% endfor %} więcej</div>
+        {% else %}
+        <p class="pusto pusto--maly">🗓️ Mapa aktywności pojawi się po kilku dniach zbierania danych.</p>
+        {% endif %}
+    </div>
 </section>
 
 {% if vipy or urodziny %}

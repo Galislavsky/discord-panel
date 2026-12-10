@@ -321,3 +321,23 @@ code { background: var(--panel-2); padding: 1px 6px; border-radius: 6px; font-si
 .cecha p { color: var(--szary); margin: 6px 0 0; }
 code { background: var(--panel-2); padding: 1px 6px; border-radius: 5px; font-size: .9em; }
 @media (max-width: 560px) { .menu a { padding: 8px 9px; font-size: .88rem; } .logo span:last-child { display: none; } }
+
+
+/* ===== Mapa aktywności ===== */
+.mapa__opis { color: var(--szary); margin: 0 0 14px; }
+.mapa__opis b { color: var(--tekst); }
+.mapa { display: grid; grid-template-columns: 34px repeat(24, minmax(0, 1fr)); gap: 3px; align-items: center; }
+.mapa__godzina { font-size: .72rem; color: var(--szary); text-align: left; }
+.mapa__dzien { font-size: .8rem; color: var(--szary); }
+.mapa__pole { display: block; aspect-ratio: 1; border-radius: 3px; background: var(--panel-2); min-width: 0; }
+.mapa__pole--1 { background: rgba(88, 101, 242, .3); }
+.mapa__pole--2 { background: rgba(88, 101, 242, .55); }
+.mapa__pole--3 { background: rgba(88, 101, 242, .8); }
+.mapa__pole--4 { background: #7983f5; }
+.mapa .mapa__pole:hover { outline: 2px solid var(--tekst); }
+.mapa__legenda { display: flex; align-items: center; gap: 4px; justify-content: flex-end; margin-top: 10px; font-size: .78rem; color: var(--szary); }
+.mapa__legenda .mapa__pole { width: 12px; height: 12px; }
+@media (max-width: 560px) { .mapa { gap: 2px; grid-template-columns: 28px repeat(24, minmax(0, 1fr)); } .mapa__pole { border-radius: 2px; } }
+.wiersz--kara { grid-template-columns: auto 1fr auto auto; }
+.wiersz--kara .wiersz__nazwa small { display: block; color: var(--szary); font-weight: 400; font-size: .82rem; white-space: normal; }
+.wiersz__data { color: var(--szary); font-size: .85rem; white-space: nowrap; }

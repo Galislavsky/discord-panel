@@ -67,10 +67,31 @@
 </section>
 
 <section class="sekcja">
+    <h2>🛡️ Ostatnie kary</h2>
+    {% if kary %}
+    <div class="tabela">
+        {% for k in kary %}
+        <div class="wiersz wiersz--kara">
+            <span class="awatar awatar--maly" data-litera="{{ k.osoba.nazwa[0] }}"><img src="{{ k.osoba.avatar }}" alt="" onerror="this.remove()"></span>
+            <span class="wiersz__nazwa">{{ k.osoba.nazwa }}<small>{{ k.powod }} · {{ k.przez }}</small></span>
+            <span class="znaczek {{ 'znaczek--szary' if not k.minuty }}">{{ (k.minuty ~ " min") if k.minuty else "upomnienie" }}</span>
+            <span class="wiersz__data">{{ k.data[8:10] }}.{{ k.data[5:7] }} {{ k.data[11:16] }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="sekcja__wstep">Brak kar – na serwerze spokój. 😇</p>
+    {% endif %}
+</section>
+
+<section class="sekcja">
     <h2>🤖 Przydatne komendy</h2>
     <div class="siatka">
         <div class="cecha"><b>/ankieta</b><p>Ankieta z przyciskami: <code>/ankieta pytanie: Gramy w piątek? opcje: Tak; Nie; Może</code></p></div>
         <div class="cecha"><b>!rolepanel @rola …</b><p>Panel, w którym każdy sam bierze role, np. <code>!rolepanel @Gry @Muzyka</code></p></div>
+        <div class="cecha"><b>/wycisz · /odcisz · /kary</b><p>Ręczne wyciszenie na czas (<code>/wycisz @osoba 30m spam</code>), zdjęcie go i historia kar.</p></div>
+        <div class="cecha"><b>!wdroz</b><p>Pobiera najnowszy kod z GitHuba i sam go wdraża (z cofnięciem, jeśli coś pójdzie źle). Tylko właściciel.</p></div>
+        <div class="cecha"><b>!kopia</b><p>Wysyła Ci teraz kopię bazy w prywatnej wiadomości. Automatycznie co poniedziałek rano.</p></div>
     </div>
 </section>
 {% endblock %}

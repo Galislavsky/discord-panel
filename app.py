@@ -120,6 +120,45 @@ def galeria_vip(meta):
     return wynik
 
 
+DNI_TYGODNIA = ["Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota", "Niedziela"]
+
+
+def mapa_aktywnosci(meta, dni=28):
+    """Średnia aktywność w danym dniu tygodnia i godzinie z ostatnich `dni` dni.
+    Wynik: wiersze (dzień tygodnia) z 24 komórkami {w, v, poziom 0–4} + najaktywniejsza pora."""
+    akt = meta.get("aktywnosc", {})
+    od = (date.today() - timedelta(days=dni)).isoformat()
+    sumy = [[[0, 0] for _ in range(24)] for _ in range(7)]
+    ile_dni = [0] * 7
+    for dzien, wpis in akt.items():
+        if dzien < od:
+            continue
+        try:
+            dt = date.fromisoformat(dzien)
+        except ValueError:
+            continue
+        ile_dni[dt.weekday()] += 1
+        for h in range(24):
+            sumy[dt.weekday()][h][0] += wpis.get("w", [0] * 24)[h]
+            sumy[dt.weekday()][h][1] += wpis.get("v", [0] * 24)[h]
+    if sum(ile_dni) < 3:
+        return None  # za mało danych
+    komorki = []
+    for d in range(7):
+        n = max(ile_dni[d], 1)
+        komorki.append([{"w": sumy[d][h][0] / n, "v": sumy[d][h][1] / n / 60} for h in range(24)])
+    # wynik: wiadomości + osoby na voice (1 osoba przez godzinę ≈ 10 wiadomości)
+    wynik = lambda k: k["w"] + k["v"] * 10
+    najwiecej = max(wynik(k) for wiersz in komorki for k in wiersz) or 1
+    for wiersz in komorki:
+        for k in wiersz:
+            w = wynik(k)
+            k["poziom"] = 0 if w == 0 else min(4, 1 + int(w * 4 / najwiecej * 0.999))
+    d, h = max(((d, h) for d in range(7) for h in range(24)), key=lambda x: wynik(komorki[x[0]][x[1]]))
+    return {"wiersze": [(DNI_TYGODNIA[i], komorki[i]) for i in range(7)],
+            "szczyt": f"{DNI_TYGODNIA[d].lower()}, {h}:00–{(h + 1) % 24}:00", "dni": sum(ile_dni)}
+
+
 def najblizsze_urodziny(baza, ile=6):
     dzis = datetime.now(STREFA).date()
     lista = []
@@ -295,6 +334,7 @@ def o_serwerze():
         wykres_aktywni=historia.wykres_slupkowy([(d, a) for d, _, a in seria if a is not None], "aktywnych osób"),
         vipy=galeria_vip(wczytaj_meta()),
         urodziny=najblizsze_urodziny(baza),
+        mapa=mapa_aktywnosci(wczytaj_meta()),
     )
 
 
@@ -557,6 +597,8 @@ def admin():
 
     zdrowie, blad_bota = do_bota("GET", "/zdrowie")
     ostrz, _ = do_bota("GET", "/ostrzezenia")
+    kary_bota, _ = do_bota("GET", "/kary")
+    kary = [{**k, **{"osoba": discord_cache.czlonek(k["id"])}} for k in (kary_bota or {}).get("kary", [])[:25]]
     ostrzezenia = sorted(({"id": k, "liczba": v, **discord_cache.czlonek(k)}
                           for k, v in (ostrz or {}).get("ostrzezenia", {}).items()), key=lambda x: -x["liczba"])
     baza = wczytaj_baze()
@@ -566,7 +608,7 @@ def admin():
         sekundy = int(time.time() - zdrowie["dziala_od"])
         zdrowie["czas"] = f"{sekundy // 86400} d {sekundy % 86400 // 3600} h {sekundy % 3600 // 60} min"
     return render_template("admin.html", zdrowie=zdrowie, blad_bota=blad_bota, ostrzezenia=ostrzezenia,
-                           osoby=osoby, stat=statystyki(baza))
+                           osoby=osoby, stat=statystyki(baza), kary=kary)
 
 
 @app.errorhandler(403)

@@ -12,8 +12,9 @@ Czyta bazę XP bota i pokazuje rankingi oraz profile członków w przeglądarce.
 - **Profile członków** – XP, ranga, pasek postępu do następnej rangi, punkty miesięczne, seria `!daily`, odznaki z postępem
 - **Galeria VIP-ów** – wszyscy dotychczasowi „użytkownicy miesiąca”
 - **Najbliższe urodziny** – kolejne urodziny osób, które ustawiły datę w bocie
+- **Mapa aktywności** – kiedy serwer żyje najbardziej (dzień tygodnia × godzina, ostatnie 28 dni)
 - **Logowanie przez Discord (OAuth2)** – członkowie logują się Discordem i mogą ustawić urodziny albo ukryć się na stronie
-- **Panel admina** – dla właściciela i ról z uprawnieniem Administrator / Zarządzanie serwerem: status bota, ogłoszenia, korekta XP, zerowanie ostrzeżeń
+- **Panel admina** – dla właściciela i ról z uprawnieniem Administrator / Zarządzanie serwerem: status bota, ogłoszenia, korekta XP, zerowanie ostrzeżeń, ostatnie kary z automoderacji
 - **Monitoring** (`monitor.py`, cron) – co 5 minut sprawdza bota, stronę, dysk i certyfikat HTTPS; wysyła wiadomość prywatną na Discordzie, gdy coś padnie i gdy wróci do normy; w poniedziałek raport tygodniowy
 - **Statystyki serwera** – aktywne osoby, łączne XP, liczba członków
 - **Strona główna** – opis, liczba osób online na żywo, przycisk zaproszenia, podium top 3, wykresy aktywności, regulamin i lista komend

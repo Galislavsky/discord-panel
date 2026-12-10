@@ -14,8 +14,9 @@ It reads the bot's XP database and shows rankings and member profiles in the bro
 - **Member profiles** – XP, rank, progress bar to the next rank, monthly points, `!daily` streak, achievement badges with progress
 - **VIP gallery** – every past "member of the month"
 - **Upcoming birthdays** – the next birthdays of members who set them in the bot
+- **Activity heatmap** – when the server is most active (day of week × hour, last 28 days)
 - **Discord login (OAuth2)** – members log in with Discord and can set their birthday or hide themselves from the site
-- **Admin panel** – for the server owner and roles with Administrator / Manage Server: bot status, update announcements, XP corrections, warning reset
+- **Admin panel** – for the server owner and roles with Administrator / Manage Server: bot status, update announcements, XP corrections, warning reset, recent penalties from auto-moderation
 - **Monitoring** (`monitor.py`, cron) – checks the bot, the site, disk space and the HTTPS certificate every 5 minutes and sends a Discord DM when something breaks and when it recovers; weekly report every Monday
 - **Server stats** – active members, total XP, member count
 - **Home page** – server description, live online count, invite button, top 3 podium, activity charts, rules and command list
