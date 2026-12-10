@@ -2,10 +2,34 @@
 
 # Discord Bot – Web Panel
 
-A web leaderboard for my [Discord bot](https://github.com/Galislavsky/discord-bot), built with Python and Flask.
-It reads the bot's XP database and shows rankings and member profiles in the browser.
+[![CI](https://github.com/Galislavsky/discord-panel/actions/workflows/ci.yml/badge.svg)](https://github.com/Galislavsky/discord-panel/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)
+
+A web panel for my [Discord bot](https://github.com/Galislavsky/discord-bot), built with Python and Flask.
+Leaderboards, member profiles with badges, Discord login, an admin panel and server monitoring.
 
 > The interface is in Polish, since the bot runs on a Polish-speaking server.
+
+## Screenshots
+
+<sub>All screenshots use made-up demo data.</sub>
+
+| Home page | Activity charts and heatmap |
+|---|---|
+| ![Home page](docs/strona-glowna.png) | ![Activity](docs/aktywnosc.png) |
+| **Member profile with badges** | **Leaderboard** |
+| ![Profile](docs/profil.png) | ![Leaderboard](docs/ranking.png) |
+| **Admin panel** (Discord login) | **VIP gallery and upcoming birthdays** |
+| ![Admin panel](docs/panel-admina.png) | ![VIP gallery](docs/vip-urodziny.png) |
+
+<p>
+  <img src="docs/telefon.png" alt="Mobile view" width="260">
+  &nbsp;
+  <img src="docs/karta-podglad.png" alt="Link preview card" width="480">
+</p>
+
+<sub>Mobile view and the generated image used in Discord link previews (Open Graph).</sub>
 
 ## Features
 

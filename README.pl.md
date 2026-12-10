@@ -2,8 +2,32 @@
 
 # Discord Bot – panel www
 
-Strona z rankingiem dla mojego [bota na Discorda](https://github.com/Galislavsky/discord-bot), napisana w Pythonie we Flasku.
-Czyta bazę XP bota i pokazuje rankingi oraz profile członków w przeglądarce.
+[![CI](https://github.com/Galislavsky/discord-panel/actions/workflows/ci.yml/badge.svg)](https://github.com/Galislavsky/discord-panel/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)
+
+Panel www dla mojego [bota na Discorda](https://github.com/Galislavsky/discord-bot), napisany w Pythonie we Flasku.
+Rankingi, profile z odznakami, logowanie przez Discord, panel admina i monitoring serwera.
+
+## Zrzuty ekranu
+
+<sub>Wszystkie zrzuty pokazują zmyślone dane przykładowe.</sub>
+
+| Strona główna | Wykresy i mapa aktywności |
+|---|---|
+| ![Strona główna](docs/strona-glowna.png) | ![Aktywność](docs/aktywnosc.png) |
+| **Profil z odznakami** | **Ranking** |
+| ![Profil](docs/profil.png) | ![Ranking](docs/ranking.png) |
+| **Panel admina** (logowanie przez Discord) | **Galeria VIP-ów i urodziny** |
+| ![Panel admina](docs/panel-admina.png) | ![Galeria VIP](docs/vip-urodziny.png) |
+
+<p>
+  <img src="docs/telefon.png" alt="Widok na telefonie" width="260">
+  &nbsp;
+  <img src="docs/karta-podglad.png" alt="Podgląd linku" width="480">
+</p>
+
+<sub>Widok na telefonie i obrazek generowany do podglądów linków na Discordzie (Open Graph).</sub>
 
 ## Funkcje
 
