@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check syntax
+        run: python -m compileall -q .
+      - name: Check config example is valid JSON
+        run: python -m json.tool config.example.json > /dev/null
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Render pages with demo data
+        run: |
+          cp config.example.json config.json
+          mkdir -p ../pierwszy-bot && echo '{"123":{"xp":1500,"monthly_xp":200}}' > ../pierwszy-bot/baza.json
+          python - <<'PY'
+          import app
+          c = app.app.test_client()
+          for url, kod in [("/", 200), ("/ranking", 200), ("/u/123", 200), ("/u/123/karta.png", 200), ("/konto", 302), ("/nie-ma", 404)]:
+              r = c.get(url)
+              assert r.status_code == kod, (url, r.status_code)
+              print(url, r.status_code)
+          PY
