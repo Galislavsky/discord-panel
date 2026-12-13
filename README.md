@@ -20,8 +20,8 @@ Leaderboards, member profiles with badges, Discord login, an admin panel and ser
 | ![Home page](docs/strona-glowna.png) | ![Activity](docs/aktywnosc.png) |
 | **Member profile with badges** | **Leaderboard** |
 | ![Profile](docs/profil.png) | ![Leaderboard](docs/ranking.png) |
-| **Admin panel** (Discord login) | **VIP gallery and upcoming birthdays** |
-| ![Admin panel](docs/panel-admina.png) | ![VIP gallery](docs/vip-urodziny.png) |
+| **Admin panel** (Discord login) | **Upcoming events, VIP gallery and birthdays** |
+| ![Admin panel](docs/panel-admina.png) | ![Events and VIP gallery](docs/vip-urodziny.png) |
 
 <p>
   <img src="docs/telefon.png" alt="Mobile view" width="260">
