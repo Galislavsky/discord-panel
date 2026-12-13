@@ -18,8 +18,8 @@ Rankingi, profile z odznakami, logowanie przez Discord, panel admina i monitorin
 | ![Strona główna](docs/strona-glowna.png) | ![Aktywność](docs/aktywnosc.png) |
 | **Profil z odznakami** | **Ranking** |
 | ![Profil](docs/profil.png) | ![Ranking](docs/ranking.png) |
-| **Panel admina** (logowanie przez Discord) | **Galeria VIP-ów i urodziny** |
-| ![Panel admina](docs/panel-admina.png) | ![Galeria VIP](docs/vip-urodziny.png) |
+| **Panel admina** (logowanie przez Discord) | **Wydarzenia, galeria VIP-ów i urodziny** |
+| ![Panel admina](docs/panel-admina.png) | ![Wydarzenia i galeria VIP](docs/vip-urodziny.png) |
 
 <p>
   <img src="docs/telefon.png" alt="Widok na telefonie" width="260">
