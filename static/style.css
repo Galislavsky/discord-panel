@@ -341,3 +341,20 @@ code { background: var(--panel-2); padding: 1px 6px; border-radius: 5px; font-si
 .wiersz--kara { grid-template-columns: auto 1fr auto auto; }
 .wiersz--kara .wiersz__nazwa small { display: block; color: var(--szary); font-weight: 400; font-size: .82rem; white-space: normal; }
 .wiersz__data { color: var(--szary); font-size: .85rem; white-space: nowrap; }
+
+/* ===== Nadchodzące wydarzenia ===== */
+.wydarzenia { display: flex; flex-direction: column; gap: 10px; }
+.wydarzenie { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 14px 18px;
+    background: var(--panel); border: 1px solid var(--linia); border-radius: var(--promien); color: var(--tekst); text-decoration: none; }
+a.wydarzenie[href]:hover { border-color: var(--akcent); }
+.wydarzenie__data { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 56px; height: 56px;
+    border-radius: 12px; background: rgba(88, 101, 242, .18); color: var(--akcent-jasny); line-height: 1.1; }
+.wydarzenie__data b { font-size: 1.35rem; }
+.wydarzenie__data span { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
+.wydarzenie__tresc { min-width: 0; }
+.wydarzenie__tresc b { display: block; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wydarzenie__tresc span { color: var(--szary); font-size: .9rem; }
+.wydarzenie__tresc p { margin: 6px 0 0; color: var(--szary); font-size: .9rem; }
+.wydarzenie__zapisy { font-weight: 700; text-align: right; white-space: nowrap; }
+.wydarzenie__zapisy small { display: block; font-weight: 400; color: var(--szary); }
+.wydarzenia__info { margin-top: 10px; font-size: .88rem; }

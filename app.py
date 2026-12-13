@@ -120,6 +120,35 @@ def galeria_vip(meta):
     return wynik
 
 
+MIESIACE_DOPELNIACZ = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca",
+                      "lipca", "sierpnia", "września", "października", "listopada", "grudnia"]
+
+
+def nadchodzace_wydarzenia(meta, ile=5):
+    """Wydarzenia ogłoszone przez bota (/wydarzenie), które jeszcze się nie odbyły."""
+    gid = discord_cache.serwer().get("id")
+    wynik = []
+    for msg_id, w in meta.get("wydarzenia", {}).items():
+        if w.get("odwolane") or w.get("zakonczone"):
+            continue
+        try:
+            start = datetime.fromisoformat(w["start"])
+        except (KeyError, ValueError):
+            continue
+        teraz = datetime.now(start.tzinfo)  # strefa serwera Discorda zapisana przez bota
+        if start < teraz - timedelta(hours=2):
+            continue
+        dni = (start.date() - teraz.date()).days
+        kiedy = "dziś" if dni == 0 else "jutro" if dni == 1 else \
+            f"{DNI_TYGODNIA[start.weekday()].lower()}, {start.day} {MIESIACE_DOPELNIACZ[start.month - 1]}"
+        wynik.append({"tytul": w.get("tytul", ""), "opis": w.get("opis", ""), "start": start,
+                      "kiedy": kiedy, "godzina": start.strftime("%H:%M"), "dzien": start.day,
+                      "miesiac": MIESIACE_DOPELNIACZ[start.month - 1][:3], "zapisani": len(w.get("tak", [])),
+                      "moze": len(w.get("moze", [])), "trwa": start <= teraz,
+                      "link": f"https://discord.com/channels/{gid}/{w.get('kanal')}/{msg_id}" if gid else None})
+    return sorted(wynik, key=lambda x: x["start"])[:ile]
+
+
 DNI_TYGODNIA = ["Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota", "Niedziela"]
 
 
@@ -335,6 +364,7 @@ def o_serwerze():
         vipy=galeria_vip(wczytaj_meta()),
         urodziny=najblizsze_urodziny(baza),
         mapa=mapa_aktywnosci(wczytaj_meta()),
+        wydarzenia=nadchodzace_wydarzenia(wczytaj_meta()),
     )
 
 

@@ -87,6 +87,26 @@
     </div>
 </section>
 
+{% if wydarzenia %}
+<section class="sekcja">
+    <h2>📅 Nadchodzące wydarzenia</h2>
+    <div class="wydarzenia">
+        {% for w in wydarzenia %}
+        <a class="wydarzenie" {% if w.link %}href="{{ w.link }}" target="_blank" rel="noopener"{% endif %}>
+            <div class="wydarzenie__data"><b>{{ w.dzien }}</b><span>{{ w.miesiac }}</span></div>
+            <div class="wydarzenie__tresc">
+                <b>{{ w.tytul }}</b>
+                <span>{% if w.trwa %}🔴 trwa teraz{% else %}{{ w.kiedy }} · {{ w.godzina }}{% endif %}</span>
+                {% if w.opis %}<p>{{ w.opis | truncate(140) }}</p>{% endif %}
+            </div>
+            <div class="wydarzenie__zapisy">✅ {{ w.zapisani }}{% if w.moze %}<small>🤔 {{ w.moze }}</small>{% endif %}</div>
+        </a>
+        {% endfor %}
+    </div>
+    <p class="sekcja__wstep wydarzenia__info">Zapisy na Discordzie – kliknij wydarzenie, a potem „Będę”.</p>
+</section>
+{% endif %}
+
 {% if vipy or urodziny %}
 <section class="sekcja dwie-kolumny">
     {% if vipy %}

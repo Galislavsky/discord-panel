@@ -38,6 +38,7 @@ Leaderboards, member profiles with badges, Discord login, an admin panel and ser
 - **Member profiles** – XP, rank, progress bar to the next rank, monthly points, `!daily` streak, achievement badges with progress
 - **VIP gallery** – every past "member of the month"
 - **Upcoming birthdays** – the next birthdays of members who set them in the bot
+- **Upcoming events** – events announced with the bot's `/wydarzenie`, with attendee counts and a link to sign up on Discord
 - **Activity heatmap** – when the server is most active (day of week × hour, last 28 days)
 - **Discord login (OAuth2)** – members log in with Discord and can set their birthday or hide themselves from the site
 - **Admin panel** – for the server owner and roles with Administrator / Manage Server: bot status, update announcements, XP corrections, warning reset, recent penalties from auto-moderation
