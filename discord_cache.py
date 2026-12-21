@@ -36,6 +36,11 @@ class DiscordCache:
         with self._lock:
             return dict(self._serwer)
 
+    def zna_czlonkow(self):
+        """True, gdy lista członków została już pobrana z Discorda."""
+        with self._lock:
+            return bool(self._czlonkowie)
+
     def czlonek(self, user_id):
         """Zwraca {'nazwa', 'avatar', 'na_serwerze'} dla podanego ID."""
         with self._lock:

@@ -246,9 +246,12 @@ def seria_daily(p):
 
 
 def ranking(klucz):
+    """Ranking bez osób ukrytych i bez tych, które opuściły serwer (ich XP zostaje w bazie bota)."""
     baza = wczytaj_baze()
+    filtruj = discord_cache.zna_czlonkow()
     posortowani = sorted(
-        ((uid, p) for uid, p in baza.items() if p.get(klucz, 0) > 0 and not p.get("ukryty")),
+        ((uid, p) for uid, p in baza.items() if p.get(klucz, 0) > 0 and not p.get("ukryty")
+         and (not filtruj or discord_cache.czlonek(uid)["na_serwerze"])),
         key=lambda x: x[1].get(klucz, 0),
         reverse=True,
     )
