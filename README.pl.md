@@ -36,6 +36,9 @@ Rankingi, profile z odznakami, logowanie przez Discord, panel admina i monitorin
 - **Profile członków** – XP, ranga, pasek postępu do następnej rangi, punkty miesięczne, seria `!daily`, odznaki z postępem
 - **Galeria VIP-ów** – wszyscy dotychczasowi „użytkownicy miesiąca”
 - **Najbliższe urodziny** – kolejne urodziny osób, które ustawiły datę w bocie
+- **Na żywo na stronie głównej** – kto teraz siedzi na którym kanale głosowym (wyciszony / streamuje), status streamu na Twitchu i ostatnie filmy z YouTube; dane z lokalnego API bota z krótką pamięcią podręczną
+- **Hall of fame** – wiadomości z tablicy gwiazdek, sortowane od najnowszych albo po ⭐
+- **Historia kar** w panelu admina – filtrowanie po osobie i rodzaju, podział na strony
 - **Nadchodzące wydarzenia** – ogłoszone przez bota (`/wydarzenie`), z liczbą zapisanych i linkiem do zapisów na Discordzie
 - **Mapa aktywności** – kiedy serwer żyje najbardziej (dzień tygodnia × godzina, ostatnie 28 dni)
 - **Logowanie przez Discord (OAuth2)** – członkowie logują się Discordem i mogą ustawić urodziny albo ukryć się na stronie
