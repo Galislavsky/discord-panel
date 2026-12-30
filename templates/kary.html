@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block tytul %}Historia kar{% endblock %}
+
+{% block tresc %}
+<a href="{{ url_for('admin') }}" class="wstecz">← Panel admina</a>
+<section class="hero hero--maly">
+    <h1>🛡️ Historia kar</h1>
+    <p>Automoderacja i ręczne wyciszenia – ostatnie 500 wpisów.</p>
+</section>
+
+<form method="get" class="formularz formularz--rzad filtry">
+    <label class="pole"><span>Osoba</span>
+        <select name="osoba" onchange="this.form.submit()">
+            <option value="">— wszyscy —</option>
+            {% for o in osoby %}<option value="{{ o.id }}" {{ 'selected' if o.id == osoba }}>{{ o.nazwa }} ({{ o.liczba }})</option>{% endfor %}
+        </select>
+    </label>
+    <label class="pole"><span>Rodzaj</span>
+        <select name="typ" onchange="this.form.submit()">
+            <option value="">— wszystkie —</option>
+            {% for wartosc, nazwa in [("wyciszenie", "Wyciszenia"), ("upomnienie", "Upomnienia"), ("caps", "CAPSLOCK")] %}
+            <option value="{{ wartosc }}" {{ 'selected' if wartosc == typ }}>{{ nazwa }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <noscript><button class="przycisk">Filtruj</button></noscript>
+</form>
+
+<div class="statystyki">
+    <div class="kafel"><span class="kafel__liczba">{{ razem }}</span><span class="kafel__opis">wpisów</span></div>
+    <div class="kafel"><span class="kafel__liczba">{{ wyciszen }}</span><span class="kafel__opis">wyciszeń</span></div>
+    <div class="kafel"><span class="kafel__liczba">{{ (minut // 60) ~ " h " ~ (minut % 60) ~ " min" if minut >= 60 else minut ~ " min" }}</span><span class="kafel__opis">łącznie wyciszeń</span></div>
+</div>
+
+{% if kary %}
+<div class="tabela">
+    {% for k in kary %}
+    <div class="wiersz wiersz--kara">
+        <span class="awatar awatar--maly" data-litera="{{ k.osoba.nazwa[0] }}"><img src="{{ k.osoba.avatar }}" alt="" onerror="this.remove()"></span>
+        <span class="wiersz__nazwa"><a href="{{ url_for('historia_kar', osoba=k.id) }}">{{ k.osoba.nazwa }}</a><small>{{ k.powod }} · {{ k.przez }}</small></span>
+        <span class="znaczek {{ 'znaczek--szary' if not k.minuty }}">{{ (k.minuty ~ " min") if k.minuty else ("CAPS" if k.typ == "caps" else "upomnienie") }}</span>
+        <span class="wiersz__data">{{ k.data[8:10] }}.{{ k.data[5:7] }}.{{ k.data[2:4] }} {{ k.data[11:16] }}</span>
+    </div>
+    {% endfor %}
+</div>
+{% if stron > 1 %}
+<nav class="strony">
+    {% if strona > 1 %}<a href="{{ url_for('historia_kar', osoba=osoba, typ=typ, strona=strona - 1) }}">← Nowsze</a>{% endif %}
+    <span>Strona {{ strona }} z {{ stron }}</span>
+    {% if strona < stron %}<a href="{{ url_for('historia_kar', osoba=osoba, typ=typ, strona=strona + 1) }}">Starsze →</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p class="pusto">😇 Brak kar{{ ' dla tej osoby' if osoba }}.</p>
+{% endif %}
+{% endblock %}
