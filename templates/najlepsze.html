@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block tytul %}Najlepsze wiadomości{% endblock %}
+{% block og_opis %}Hall of fame – wiadomości, które zebrały najwięcej ⭐ na serwerze.{% endblock %}
+
+{% block tresc %}
+<section class="hero">
+    <h1>⭐ Hall of fame</h1>
+    <p>Wiadomości, które zebrały najwięcej gwiazdek na serwerze. Daj ⭐ pod dobrą wiadomością na Discordzie, a może trafi tutaj!</p>
+    <div class="przelacznik">
+        <a href="{{ url_for('najlepsze') }}" class="{{ 'aktywny' if sortuj != 'gwiazdki' }}">Najnowsze</a>
+        <a href="{{ url_for('najlepsze', sort='gwiazdki') }}" class="{{ 'aktywny' if sortuj == 'gwiazdki' }}">Najwięcej ⭐</a>
+    </div>
+</section>
+
+{% if wpisy %}
+<div class="hof">
+    {% for w in wpisy %}
+    <article class="hof__wpis">
+        <header>
+            <a href="{{ url_for('profil', user_id=w.autor) }}" class="hof__autor">
+                <span class="awatar awatar--maly" data-litera="{{ w.osoba.nazwa[0] }}"><img src="{{ w.osoba.avatar }}" alt="" onerror="this.remove()"></span>
+                <b>{{ w.osoba.nazwa }}</b>
+            </a>
+            <span class="hof__gwiazdki">⭐ {{ w.gwiazdki or 0 }}</span>
+        </header>
+        {% if w.tresc %}<p class="hof__tresc">{{ w.tresc }}</p>{% endif %}
+        <footer>
+            <span>#{{ w.kanal }} · {{ w.data[8:10] }}.{{ w.data[5:7] }}.{{ w.data[:4] }}</span>
+            {% if w.obraz %}<span>🖼️ z obrazkiem</span>{% endif %}
+            {% if w.link %}<a href="{{ w.link }}" target="_blank" rel="noopener">Zobacz na Discordzie →</a>{% endif %}
+        </footer>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<p class="pusto">⭐ Jeszcze nic tu nie ma. Gdy jakaś wiadomość zbierze wystarczająco gwiazdek na Discordzie, pojawi się tutaj.</p>
+{% endif %}
+{% endblock %}
