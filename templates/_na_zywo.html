@@ -1,0 +1,57 @@
+{% if na_voice or tworca %}
+<section class="sekcja na-zywo {{ 'na-zywo--dwie' if na_voice and tworca }}">
+    {% if na_voice %}
+    <div class="na-zywo__blok">
+        <h2>🔊 Teraz na voice{% if na_voice.razem %} <span class="znaczek">{{ na_voice.razem }}</span>{% endif %}</h2>
+        {% if na_voice.kanaly %}
+        <div class="voice">
+            {% for k in na_voice.kanaly %}
+            <div class="voice__kanal">
+                <b>{{ k.nazwa }}</b>
+                <div class="voice__osoby">
+                    {% for o in k.osoby %}
+                    <a href="{{ url_for('profil', user_id=o.id) }}" class="voice__osoba" title="{{ o.nazwa }}">
+                        <span class="awatar awatar--maly" data-litera="{{ o.nazwa[0] }}"><img src="{{ o.avatar }}" alt="" onerror="this.remove()"></span>
+                        <span>{{ o.nazwa }}</span>{% if o.stream %}<small class="voice__live">LIVE</small>{% endif %}{% if o.wyciszony %}<small>🔇</small>{% endif %}
+                    </a>
+                    {% endfor %}
+                    {% if k.ukrytych %}<span class="voice__osoba voice__osoba--inne">+{{ k.ukrytych }} {{ 'osoba' if k.ukrytych == 1 else 'osoby' }}</span>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="pusto pusto--maly">🦗 Nikogo nie ma na voice – {% if info.zaproszenie %}<a href="{{ info.zaproszenie }}" target="_blank" rel="noopener">wpadnij pogadać!</a>{% else %}wpadnij pogadać!{% endif %}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if tworca %}
+    <div class="na-zywo__blok">
+        <h2>🎬 Twórca</h2>
+        {% if tworca.twitch_login %}
+        <a class="twitch {{ 'twitch--live' if tworca.live }}" href="https://twitch.tv/{{ tworca.twitch_login }}" target="_blank" rel="noopener">
+            {% if tworca.live %}
+            {% if tworca.twitch.miniatura %}<img class="twitch__obraz" src="{{ tworca.twitch.miniatura }}" alt="" onerror="this.remove()">{% endif %}
+            <div><span class="twitch__status">🔴 NA ŻYWO</span><b>{{ tworca.twitch.tytul or "Stream trwa" }}</b>
+                <small>{{ tworca.twitch.gra or "" }}{% if tworca.twitch.widzowie is not none %} · {{ tworca.twitch.widzowie }} widzów{% endif %}</small></div>
+            {% else %}
+            <div><span class="twitch__status twitch__status--off">⚫ Offline</span><b>twitch.tv/{{ tworca.twitch_login }}</b><small>Zaobserwuj, żeby nie przegapić streamu</small></div>
+            {% endif %}
+        </a>
+        {% endif %}
+        {% if tworca.filmy %}
+        <div class="filmy">
+            {% for f in tworca.filmy %}
+            <a class="film" href="{{ f.link }}" target="_blank" rel="noopener">
+                <img src="{{ f.miniatura }}" alt="" loading="lazy" onerror="this.remove()">
+                <span>{{ f.tytul }}</span>
+            </a>
+            {% endfor %}
+        </div>
+        {% if tworca.kanal_yt %}<a class="wstecz" href="{{ tworca.kanal_yt }}" target="_blank" rel="noopener">Wszystkie filmy na YouTube →</a>{% endif %}
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+{% endif %}
