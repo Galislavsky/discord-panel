@@ -358,3 +358,54 @@ a.wydarzenie[href]:hover { border-color: var(--akcent); }
 .wydarzenie__zapisy { font-weight: 700; text-align: right; white-space: nowrap; }
 .wydarzenie__zapisy small { display: block; font-weight: 400; color: var(--szary); }
 .wydarzenia__info { margin-top: 10px; font-size: .88rem; }
+
+/* ===== Na żywo: voice i twórca ===== */
+.na-zywo { display: grid; gap: 24px; }
+.na-zywo--dwie { grid-template-columns: 1fr 1fr; }
+.na-zywo__blok h2 .znaczek { vertical-align: middle; font-size: .8rem; }
+.voice { display: flex; flex-direction: column; gap: 10px; }
+.voice__kanal { background: var(--panel); border: 1px solid var(--linia); border-radius: var(--promien); padding: 12px 14px; }
+.voice__kanal > b { display: block; margin-bottom: 8px; color: var(--szary); font-size: .9rem; }
+.voice__osoby { display: flex; flex-wrap: wrap; gap: 8px; }
+.voice__osoba { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px;
+    background: var(--panel-2); color: var(--tekst); text-decoration: none; font-size: .9rem; }
+.voice__osoba--inne { padding-left: 10px; color: var(--szary); }
+.voice__osoba small { font-size: .7rem; }
+.voice__live { background: #da373c; color: #fff; padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+.twitch { display: flex; gap: 14px; align-items: center; padding: 12px; background: var(--panel); border: 1px solid var(--linia);
+    border-radius: var(--promien); color: var(--tekst); text-decoration: none; margin-bottom: 12px; }
+.twitch:hover { border-color: #9146ff; }
+.twitch--live { border-color: #9146ff; box-shadow: 0 0 0 1px #9146ff inset; }
+.twitch__obraz { width: 160px; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; flex: none; }
+.twitch b { display: block; margin: 2px 0; }
+.twitch small { color: var(--szary); }
+.twitch__status { font-size: .75rem; font-weight: 800; color: #ff4f4f; letter-spacing: .04em; }
+.twitch__status--off { color: var(--szary); }
+.filmy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 8px; }
+.film { color: var(--tekst); text-decoration: none; font-size: .85rem; line-height: 1.3; }
+.film img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 6px; background: var(--panel-2); }
+.film span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.film:hover span { color: var(--akcent-jasny); }
+
+/* ===== Hall of fame ===== */
+.przelacznik { display: inline-flex; gap: 4px; background: var(--panel); border: 1px solid var(--linia); border-radius: 999px; padding: 4px; margin-top: 8px; }
+.przelacznik a { padding: 6px 14px; border-radius: 999px; color: var(--szary); text-decoration: none; font-size: .9rem; }
+.przelacznik a.aktywny { background: var(--akcent); color: #fff; }
+.hof { columns: 2 320px; column-gap: 16px; margin-top: 20px; }
+.hof__wpis { break-inside: avoid; background: var(--panel); border: 1px solid var(--linia); border-left: 4px solid #f0b232;
+    border-radius: var(--promien); padding: 14px 16px; margin-bottom: 16px; }
+.hof__wpis header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.hof__autor { display: flex; align-items: center; gap: 8px; color: var(--tekst); text-decoration: none; }
+.hof__gwiazdki { font-weight: 800; color: #f0b232; white-space: nowrap; }
+.hof__tresc { margin: 10px 0; white-space: pre-wrap; word-wrap: break-word; }
+.hof__wpis footer { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .82rem; color: var(--szary); }
+.hof__wpis footer a { color: var(--akcent-jasny); margin-left: auto; }
+
+/* ===== Historia kar ===== */
+.hero--maly { padding-top: 12px; }
+.filtry { margin: 12px 0 20px; }
+.wiersz--kara .wiersz__nazwa a { color: var(--tekst); text-decoration: none; }
+.wiersz--kara .wiersz__nazwa a:hover { color: var(--akcent-jasny); }
+.strony { display: flex; justify-content: center; gap: 18px; margin: 20px 0; color: var(--szary); }
+.strony a { color: var(--akcent-jasny); }
+@media (max-width: 760px) { .na-zywo--dwie { grid-template-columns: 1fr; } .twitch__obraz { width: 110px; } }
