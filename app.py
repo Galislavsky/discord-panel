@@ -368,6 +368,8 @@ def o_serwerze():
         urodziny=najblizsze_urodziny(baza),
         mapa=mapa_aktywnosci(wczytaj_meta()),
         wydarzenia=nadchodzace_wydarzenia(wczytaj_meta()),
+        na_voice=kto_na_voice(baza),
+        tworca=sekcja_tworcy(),
     )
 
 
@@ -562,12 +564,12 @@ def wyloguj():
     return redirect(url_for("o_serwerze"))
 
 
-def do_bota(metoda, sciezka, dane=None):
+def do_bota(metoda, sciezka, dane=None, timeout=8):
     """Zmiany w bazie robi bot (lokalne API), żeby strona i bot nie nadpisywały sobie danych."""
     if not TOKEN_API:
         return None, "Brak połączenia z botem (PANEL_API_TOKEN)."
     try:
-        r = requests.request(metoda, f"{API_BOTA}{sciezka}", json=dane, timeout=8, headers={"X-Token": TOKEN_API})
+        r = requests.request(metoda, f"{API_BOTA}{sciezka}", json=dane, timeout=timeout, headers={"X-Token": TOKEN_API})
         wynik = r.json()
     except (requests.RequestException, ValueError):
         return None, "Bot nie odpowiada – spróbuj za chwilę."
@@ -642,6 +644,85 @@ def admin():
         zdrowie["czas"] = f"{sekundy // 86400} d {sekundy % 86400 // 3600} h {sekundy % 3600 // 60} min"
     return render_template("admin.html", zdrowie=zdrowie, blad_bota=blad_bota, ostrzezenia=ostrzezenia,
                            osoby=osoby, stat=statystyki(baza), kary=kary)
+
+
+# ================= NA ŻYWO: VOICE I TWÓRCA =================
+
+_pamiec_bota = {}  # ścieżka API bota -> (czas, dane)
+
+
+def z_bota(sciezka, ttl):
+    """Dane z lokalnego API bota z krótką pamięcią podręczną – strona nie czeka, gdy bot nie odpowiada."""
+    zapis = _pamiec_bota.get(sciezka)
+    if zapis and time.time() - zapis[0] < ttl:
+        return zapis[1]
+    dane, _ = do_bota("GET", sciezka, timeout=2)
+    _pamiec_bota[sciezka] = (time.time(), dane)
+    return dane
+
+
+def kto_na_voice(baza):
+    """Publiczne kanały głosowe z osobami; osoby ukryte w ustawieniach liczymy bez pokazywania."""
+    dane = z_bota("/voice", 20)
+    if dane is None:
+        return None
+    kanaly = []
+    for k in dane.get("kanaly", []):
+        widoczni = [o for o in k["osoby"] if not baza.get(o["id"], {}).get("ukryty")]
+        kanaly.append({"nazwa": k["nazwa"], "osoby": widoczni, "ukrytych": len(k["osoby"]) - len(widoczni)})
+    return {"kanaly": kanaly, "razem": sum(len(k["osoby"]) + k["ukrytych"] for k in kanaly)}
+
+
+def sekcja_tworcy():
+    dane = z_bota("/tworca", 60)
+    if not dane or not (dane.get("twitch_login") or dane.get("youtube")):
+        return None
+    filmy = [{**f, "link": f"https://www.youtube.com/watch?v={f['id']}",
+              "miniatura": f"https://i.ytimg.com/vi/{f['id']}/mqdefault.jpg"} for f in dane.get("youtube", [])]
+    twitch = dane.get("twitch") or {}
+    return {"twitch_login": dane.get("twitch_login"), "live": twitch.get("live"), "twitch": twitch, "filmy": filmy,
+            "kanal_yt": f"https://www.youtube.com/channel/{dane['youtube_kanal']}" if dane.get("youtube_kanal") else None}
+
+
+# ================= HALL OF FAME =================
+
+@app.route("/najlepsze")
+def najlepsze():
+    baza = wczytaj_baze()
+    sortuj = request.args.get("sort", "nowe")
+    wpisy = []
+    for msg_id, w in wczytaj_meta().get("starboard", {}).items():
+        if "tresc" not in w or baza.get(str(w.get("autor")), {}).get("ukryty"):
+            continue  # starsze wpisy bez treści i osoby ukryte w ustawieniach nie trafiają na stronę
+        wpisy.append({**w, "osoba": discord_cache.czlonek(w["autor"])})
+    wpisy.sort(key=lambda w: (w.get("gwiazdki", 0), w["data"]) if sortuj == "gwiazdki" else w["data"], reverse=True)
+    return render_template("najlepsze.html", wpisy=wpisy[:100], sortuj=sortuj)
+
+
+# ================= HISTORIA KAR (ADMIN) =================
+
+@app.route("/admin/kary")
+@wymaga_admina
+def historia_kar():
+    wszystkie = list(reversed(wczytaj_meta().get("kary", [])))
+    osoba, rodzaj = request.args.get("osoba", ""), request.args.get("typ", "")
+    try:
+        strona = max(1, int(request.args.get("strona", 1)))
+    except ValueError:
+        strona = 1
+    lista = [k for k in wszystkie if (not osoba or k["id"] == osoba) and (not rodzaj or k["typ"] == rodzaj)]
+    na_strone = 50
+    stron = max(1, (len(lista) + na_strone - 1) // na_strone)
+    strona = min(strona, stron)
+    kary = [{**k, "osoba": discord_cache.czlonek(k["id"])} for k in lista[(strona - 1) * na_strone:strona * na_strone]]
+    ukarani = {}
+    for k in wszystkie:
+        ukarani[k["id"]] = ukarani.get(k["id"], 0) + 1
+    osoby = sorted(({"id": i, "liczba": n, **discord_cache.czlonek(i)} for i, n in ukarani.items()),
+                   key=lambda o: o["nazwa"].lower())
+    wyciszen = sum(1 for k in lista if k["minuty"])
+    return render_template("kary.html", kary=kary, osoby=osoby, osoba=osoba, typ=rodzaj, strona=strona, stron=stron,
+                           razem=len(lista), wyciszen=wyciszen, minut=sum(k["minuty"] for k in lista))
 
 
 @app.errorhandler(403)
