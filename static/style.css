@@ -409,3 +409,13 @@ a.wydarzenie[href]:hover { border-color: var(--akcent); }
 .strony { display: flex; justify-content: center; gap: 18px; margin: 20px 0; color: var(--szary); }
 .strony a { color: var(--akcent-jasny); }
 @media (max-width: 760px) { .na-zywo--dwie { grid-template-columns: 1fr; } .twitch__obraz { width: 110px; } }
+
+/* ===== YouTube i FAQ ===== */
+.yt:hover, .yt--live { border-color: #ff0033; }
+.yt--live { box-shadow: 0 0 0 1px #ff0033 inset; }
+.faq__pytanie { background: var(--panel); border: 1px solid var(--linia); border-radius: var(--promien); padding: 0 16px; margin-bottom: 10px; }
+.faq__pytanie summary { cursor: pointer; padding: 14px 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.faq__pytanie summary::-webkit-details-marker { display: none; }
+.faq__pytanie summary::after { content: "+"; color: var(--szary); font-weight: 400; }
+.faq__pytanie[open] summary::after { content: "–"; }
+.faq__pytanie p { margin: 0 0 14px; color: var(--szary); }
