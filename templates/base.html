@@ -8,6 +8,11 @@
     {% if serwer.ikona %}<link rel="icon" href="{{ serwer.ikona }}">{% endif %}
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 
+    {% if noindex %}<meta name="robots" content="noindex, follow">{% endif %}
+    {% if google_weryfikacja %}<meta name="google-site-verification" content="{{ google_weryfikacja }}">{% endif %}
+    {% if jsonld %}<script type="application/ld+json">{{ jsonld | safe }}</script>{% endif %}
+    <link rel="canonical" href="{{ request.base_url }}">
+
     {# Podglądy linków (Discord, Messenger, X itd.) #}
     <meta name="description" content="{% block og_opis %}{{ info.opis or "Ranking aktywności serwera Discord – XP, rangi i wyścig o VIP." }}{% endblock %}">
     <meta name="theme-color" content="#5865f2">
