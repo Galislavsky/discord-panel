@@ -29,6 +29,17 @@
     {% if tworca %}
     <div class="na-zywo__blok">
         <h2>🎬 Twórca</h2>
+        {% if tworca.platforma != 'twitch' and tworca.kanal_yt %}
+        {% set yt = tworca.yt_live %}
+        <a class="twitch yt {{ 'twitch--live yt--live' if yt.live }}" href="{{ yt.link if yt.live else tworca.kanal_yt }}" target="_blank" rel="noopener">
+            {% if yt.live %}
+            {% if yt.miniatura %}<img class="twitch__obraz" src="{{ yt.miniatura }}" alt="" onerror="this.remove()">{% endif %}
+            <div><span class="twitch__status">🔴 NA ŻYWO NA YOUTUBE</span><b>{{ yt.tytul or "Transmisja trwa" }}</b><small>Kliknij, żeby oglądać</small></div>
+            {% else %}
+            <div><span class="twitch__status twitch__status--off">⚫ Teraz offline</span><b>Kanał na YouTube</b><small>Subskrybuj, żeby nie przegapić transmisji</small></div>
+            {% endif %}
+        </a>
+        {% endif %}
         {% if tworca.twitch_login %}
         <a class="twitch {{ 'twitch--live' if tworca.live }}" href="https://twitch.tv/{{ tworca.twitch_login }}" target="_blank" rel="noopener">
             {% if tworca.live %}
