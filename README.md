@@ -38,7 +38,7 @@ Leaderboards, member profiles with badges, Discord login, an admin panel and ser
 - **Member profiles** – XP, rank, progress bar to the next rank, monthly points, `!daily` streak, achievement badges with progress
 - **VIP gallery** – every past "member of the month"
 - **Upcoming birthdays** – the next birthdays of members who set them in the bot
-- **Live on the home page** – who is on which voice channel right now (muted / streaming), the Twitch stream status and the latest YouTube videos, served by the bot's local API with a short cache
+- **Live on the home page** – who is on which voice channel right now (muted / streaming), the live status of the YouTube or Twitch stream and the latest YouTube videos, served by the bot's local API with a short cache
 - **Hall of fame** – starboard messages sorted by date or by ⭐
 - **Penalty history** in the admin panel – filter by member and type, pagination
 - **Upcoming events** – events announced with the bot's `/wydarzenie`, with attendee counts and a link to sign up on Discord
@@ -50,6 +50,7 @@ Leaderboards, member profiles with badges, Discord login, an admin panel and ser
 - **Home page** – server description, live online count, invite button, top 3 podium, activity charts, rules and command list
 - **Activity charts** – daily XP history collected by cron; server-side SVG charts (total XP, active members per day, per-member progress) – no JavaScript
 - **Link previews** – Open Graph tags on every page; profile links get a 1200×630 card image rendered with Pillow
+- **SEO** – `robots.txt`, `sitemap.xml`, canonical links, JSON-LD structured data (WebSite, Organization, FAQPage), an FAQ section on the home page and an optional Google Search Console verification tag (`google_site_verification` in the config); profiles, the hall of fame and account/admin pages are marked `noindex`
 - **JSON API** – `/api/ranking` and `/api/ranking?typ=miesiac`
 - **Discord data** – nicknames, avatars and server icon fetched from the Discord API in the background
   (one paginated request for the member list instead of one per user), cached on disk
