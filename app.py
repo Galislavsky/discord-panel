@@ -748,7 +748,8 @@ def kto_na_voice(baza):
 
 def sekcja_tworcy():
     dane = z_bota("/tworca", 60)
-    if not dane or not (dane.get("twitch_login") or dane.get("youtube") or dane.get("youtube_live", {}).get("live")):
+    if not dane or not (dane.get("twitch_login") or dane.get("youtube") or dane.get("youtube_live", {}).get("live")
+                        or (dane.get("platforma") != "twitch" and dane.get("youtube_kanal"))):
         return None
     filmy = [{**f, "link": f"https://www.youtube.com/watch?v={f['id']}",
               "miniatura": f"https://i.ytimg.com/vi/{f['id']}/mqdefault.jpg"} for f in dane.get("youtube", [])]
