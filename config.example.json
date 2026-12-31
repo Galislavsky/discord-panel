@@ -8,7 +8,9 @@
         "5000": "Bywalec",
         "20000": "Aktywny",
         "50000": "Weteran",
-        "100000": "Elita"
+        "100000": "Elita",
+        "250000": "Legenda",
+        "500000": "Mistrz"
     },
     "serwer": {
         "opis": "Krótki opis serwera wyświetlany na stronie i w podglądach linków.",
@@ -29,6 +31,7 @@
             }
         ]
     },
+    "google_site_verification": "",
     "port_api_bota": 8765,
     "monitoring": {
         "domena": "",
