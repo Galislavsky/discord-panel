@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_awatar.html" import awatar %}
-{% block tytul %}Strona główna{% endblock %}
+{% block tytul %}Polski serwer Discord – rozmowy, wspólne granie i streamy{% endblock %}
 {% block og_tytul %}{{ serwer.nazwa or "Serwer Discord" }} – dołącz do nas!{% endblock %}
 
 {% block tresc %}
@@ -183,6 +183,8 @@
         <div><code>/urodziny</code><span>Ustaw urodziny</span></div>
     </div>
 </section>
+
+{% include "_faq.html" %}
 
 {% if info.zaproszenie %}
 <section class="zacheta">
