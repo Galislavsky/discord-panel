@@ -281,10 +281,81 @@ def statystyki(baza):
 
 # ================= WIDOKI =================
 
+# Strony z danymi członków nie trafiają do wyszukiwarek (nicki, wiadomości, ustawienia)
+BEZ_INDEKSOWANIA = {"profil", "karta_png", "najlepsze", "konto", "admin", "historia_kar", "logowanie",
+                    "logowanie_powrot"}
+
+
+@app.after_request
+def naglowki_seo(odp):
+    if request.endpoint in BEZ_INDEKSOWANIA:
+        odp.headers["X-Robots-Tag"] = "noindex, follow"
+    return odp
+
+
+@app.route("/robots.txt")
+def robots():
+    tresc = ("User-agent: *\nDisallow: /u/\nDisallow: /konto\nDisallow: /admin\nDisallow: /logowanie\n"
+             f"Disallow: /api/\n\nSitemap: {url_for('mapa_strony', _external=True)}\n")
+    return Response(tresc, mimetype="text/plain")
+
+
+@app.route("/sitemap.xml")
+def mapa_strony():
+    dzis = date.today().isoformat()
+    adresy = [(url_for("o_serwerze", _external=True), "daily", "1.0"),
+              (url_for("index", _external=True), "daily", "0.8"),
+              (url_for("index", typ="miesiac", _external=True), "daily", "0.6")]
+    wpisy = "".join(f"<url><loc>{u}</loc><lastmod>{dzis}</lastmod><changefreq>{c}</changefreq><priority>{p}</priority></url>"
+                    for u, c, p in adresy)
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>'
+           f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{wpisy}</urlset>')
+    return Response(xml, mimetype="application/xml")
+
+
+def dane_strukturalne(faq, tworca=None):
+    """JSON-LD dla Google: strona, organizacja (nazwa, logo, linki) i FAQ."""
+    srv = discord_cache.serwer()
+    nazwa = srv.get("nazwa") or "Serwer Discord"
+    adres = url_for("o_serwerze", _external=True)
+    profile = [x for x in (SERWER_INFO.get("zaproszenie"), (tworca or {}).get("kanal_yt"),
+                           f"https://twitch.tv/{tworca['twitch_login']}" if (tworca or {}).get("twitch_login") else None) if x]
+    grafy = [
+        {"@type": "WebSite", "name": nazwa, "url": adres, "inLanguage": "pl-PL"},
+        {"@type": "Organization", "name": nazwa, "url": adres, **({"logo": srv["ikona"]} if srv.get("ikona") else {}),
+         **({"sameAs": profile} if profile else {}), **({"description": SERWER_INFO["opis"]} if SERWER_INFO.get("opis") else {})},
+    ]
+    if faq:
+        grafy.append({"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": p, "acceptedAnswer": {"@type": "Answer", "text": o}} for p, o in faq]})
+    return json.dumps({"@context": "https://schema.org", "@graph": grafy}, ensure_ascii=False).replace("</", "<\\/")
+
+
+def pytania_faq():
+    nazwa = discord_cache.serwer().get("nazwa") or "serwer"
+    komendy = SERWER_INFO.get("kanal_komend") or "kanale z komendami"
+    return [
+        (f"Jak dołączyć do {nazwa}?",
+         "Kliknij przycisk „Dołącz do serwera” na tej stronie – otworzy się zaproszenie na Discordzie. "
+         "Konto Discord jest darmowe, a serwer działa na komputerze, telefonie i w przeglądarce."),
+        ("Co robimy na serwerze?",
+         "Luźne rozmowy na czacie i kanałach głosowych, wspólne granie, wydarzenia z zapisami, losowania, "
+         "ankiety, muzyka i transmisje na żywo. Każdy może też założyć własny pokój głosowy."),
+        ("Jak zdobywać XP i rangi?",
+         "XP zdobywasz za pisanie na czacie i rozmowy na kanałach głosowych z innymi osobami. Wraz z XP rosną rangi – "
+         f"od Nowicjusza aż po Mistrza – a co miesiąc najaktywniejsza osoba dostaje rangę VIP. Sprawdź /profil na {komendy}."),
+        ("Czy serwer jest darmowy?", "Tak, dołączenie i wszystkie funkcje serwera są całkowicie darmowe."),
+        ("Jakie są zasady?",
+         "Szanujemy się nawzajem, nie spamujemy i nie reklamujemy innych serwerów. Pełny regulamin jest na kanale z regulaminem, "
+         "a o porządek dba administracja i automoderacja."),
+    ]
+
+
 @app.context_processor
 def wspolne():
     return {"serwer": discord_cache.serwer(), "info": SERWER_INFO, "rok": date.today().year,
-            "ja": session.get("ja"), "logowanie_wlaczone": bool(CLIENT_SECRET), "csrf": token_csrf() if session.get("ja") else ""}
+            "ja": session.get("ja"), "logowanie_wlaczone": bool(CLIENT_SECRET),
+            "noindex": request.endpoint in BEZ_INDEKSOWANIA, "google_weryfikacja": CFG.get("google_site_verification", ""), "csrf": token_csrf() if session.get("ja") else ""}
 
 
 @app.template_filter("liczba")
@@ -370,6 +441,8 @@ def o_serwerze():
         wydarzenia=nadchodzace_wydarzenia(wczytaj_meta()),
         na_voice=kto_na_voice(baza),
         tworca=sekcja_tworcy(),
+        faq=pytania_faq(),
+        jsonld=dane_strukturalne(pytania_faq(), sekcja_tworcy()),
     )
 
 
@@ -675,12 +748,13 @@ def kto_na_voice(baza):
 
 def sekcja_tworcy():
     dane = z_bota("/tworca", 60)
-    if not dane or not (dane.get("twitch_login") or dane.get("youtube")):
+    if not dane or not (dane.get("twitch_login") or dane.get("youtube") or dane.get("youtube_live", {}).get("live")):
         return None
     filmy = [{**f, "link": f"https://www.youtube.com/watch?v={f['id']}",
               "miniatura": f"https://i.ytimg.com/vi/{f['id']}/mqdefault.jpg"} for f in dane.get("youtube", [])]
     twitch = dane.get("twitch") or {}
     return {"twitch_login": dane.get("twitch_login"), "live": twitch.get("live"), "twitch": twitch, "filmy": filmy,
+            "platforma": dane.get("platforma", "twitch"), "yt_live": dane.get("youtube_live") or {},
             "kanal_yt": f"https://www.youtube.com/channel/{dane['youtube_kanal']}" if dane.get("youtube_kanal") else None}
 
 
