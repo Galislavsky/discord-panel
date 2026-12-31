@@ -1,0 +1,11 @@
+{% if faq %}
+<section class="sekcja faq">
+    <h2>❓ Najczęstsze pytania</h2>
+    {% for pytanie, odpowiedz in faq %}
+    <details class="faq__pytanie" {{ 'open' if loop.first }}>
+        <summary>{{ pytanie }}</summary>
+        <p>{{ odpowiedz }}</p>
+    </details>
+    {% endfor %}
+</section>
+{% endif %}
